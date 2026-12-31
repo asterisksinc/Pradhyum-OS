@@ -463,7 +463,7 @@ export function draftPlan(D: Data, today: string, nowMin: number, S = settings(D
 }
 
 export const nextOccurrence = (day: string, r: string) => (r === 'daily' ? addDays(day, 1) : r === 'weekdays' ? addDays(day, weekday(day) === 4 ? 3 : weekday(day) === 5 ? 2 : 1) : r === 'weekly' ? addDays(day, 7) : addMonths(day, 1));
-export const nextDue = (p: Row) => (p.repeats === 'yearly' ? addMonths(p.due_date, 12) : addMonths(p.due_date, 1));
+export const nextDue = (p: Row) => { const n = addMonths(p.due_date, p.repeats === 'yearly' ? 12 : 1); if (p.repeats !== 'monthly' || !p.day) return n; const m = n.slice(0, 8), last = +addDays(addMonths(m + '01', 1), -1).slice(8); return m + String(Math.min(p.day, last)).padStart(2, '0'); };
 
 /* ---------- fitness ---------- */
 export function personalRecords(D: Data) {

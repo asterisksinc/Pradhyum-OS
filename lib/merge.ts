@@ -6,7 +6,7 @@ const by = (...ks: string[]) => (r: Row) => ks.map((k) => norm(r[k])).join('|');
 const SAME: Record<string, (r: Row) => string> = {
   companies: by('name'), clients: by('name'), projects: by('name'), goals: by('title'), milestones: by('goal_id', 'title'), habits: by('name'), supplements: by('name'), pillars: by('name'),
   reminders: by('text'), categories: by('ledger', 'flow', 'name'), training_plans: by('weekday', 'type', 'name'), settings: by('key'), body_metrics: by('date'), wishes: by('title'), activities: by('title'),
-  leads: by('name'), books: by('title'), ig_stats: by('handle', 'date'), trend_reels: by('url'), accounts: by('name'),
+  leads: by('name'), books: by('title'), ig_stats: by('handle', 'date'), trend_reels: by('url'), accounts: by('name'), payables: by('ledger', 'name'),
 };
 const empty = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
 

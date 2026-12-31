@@ -62,7 +62,7 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | budgets | Budget | 4 |
 | invoices | Invoice | 9 |
 | retainers | Retainer | 6 |
-| payables | Upcoming payment | 8 |
+| payables | Upcoming payment | 9 |
 | purchase_decisions | Purchase check | 14 |
 | activities | Activity | 9 |
 | ai_threads | Conversation | 1 |
