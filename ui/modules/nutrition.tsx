@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Droplets, Footprints, Pencil, Pill, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
+import { Droplets, Egg, Footprints, Pencil, Pill, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import { live, moveState, protein, settings, streak, doneDays, vitamins, water, weightNow } from '../../lib/engine';
 import { addDays, clock, dur, fLong, minuteOf, range, rel, toMin, WD, weekday } from '../../lib/time';
 import { ask, erase, go, openForm, remove, run, setSetting, today as T, useData, useUI } from '../store';
@@ -8,20 +8,20 @@ import { drink, resume, toggleVitamin, walk } from '../actions';
 import { Bar, Btn, Card, Chip, Dots, Empty, Go, I, Ib, Modal, Page, Stat, Tick } from '../kit';
 
 const L = (ml: number) => `${(ml / 1000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} L`;
-const WaterButtons = ({ sm }: { sm?: boolean }) => { const g = settings(useData()).glass_ml; return <div className="row" style={{ gap: 6 }}>{[g, 500, 750].filter((x, i, a) => a.indexOf(x) === i).map((ml) => <Go key={ml} k={sm ? 'sm' : ''} on={() => drink(ml)}>+{ml} ml</Go>)}</div>; };
+const WaterButtons = ({ sm }: { sm?: boolean }) => { const g = settings(useData()).glass_ml; return <div className="row btns">{[g, 500, 750].filter((x, i, a) => a.indexOf(x) === i).map((ml) => <Go key={ml} k={sm ? 'sm' : ''} on={() => drink(ml)}>+{ml} ml</Go>)}</div>; };
 /** How long you have been at it, and the way out of the chair. */
 function MoveCol() {
   const D = useData(), now = useUI().clock, S = settings(D), m = moveState(D, T(), now, S), sit = Math.round(m.sitting);
-  return <div><div className="row"><I of={Footprints} /><span>Off the laptop</span><span className="sp num">{dur(m.walked)} <span className="dim">of {dur(S.walk_min)} walked</span></span></div><div style={{ margin: '10px 0 12px' }}><Bar v={m.onBreak ? 0 : m.sitting / S.break_every} c={m.over ? 'var(--red)' : 'var(--accent)'} label="Time since your last break" /></div><p className="sub" style={{ marginBottom: 10, color: m.over ? 'var(--red-t)' : undefined }}>{m.onBreak ? `On a break for ${dur(m.breakMin)}` : m.sitting ? `${dur(sit)} without a break${m.over ? '. Get up now.' : ''}` : `${m.breaks} break${m.breaks === 1 ? '' : 's'} today`}{m.sinceOff >= 6 ? `. ${m.sinceOff} days since a day off` : ''}</p>{m.onBreak ? <Go k="sm" on={resume}>Back to work</Go> : <Go k={m.over ? 'sm pri' : 'sm'} on={walk}>Take a walk</Go>}</div>;
+  return <div><div className="row"><I of={Footprints} /><span>Off the laptop</span><span className="sp num">{dur(m.walked)} <span className="dim">of {dur(S.walk_min)}<span className="wd-x"> walked</span></span></span></div><div style={{ margin: '10px 0 12px' }}><Bar v={m.onBreak ? 0 : m.sitting / S.break_every} c={m.over ? 'var(--red)' : 'var(--accent)'} label="Time since your last break" /></div><p className="sub" style={{ marginBottom: 10, color: m.over ? 'var(--red-t)' : undefined }}>{m.onBreak ? `On a break for ${dur(m.breakMin)}` : m.sitting ? `${dur(sit)} without a break${m.over ? '. Get up now.' : ''}` : `${m.breaks} break${m.breaks === 1 ? '' : 's'} today`}{m.sinceOff >= 6 ? `. ${m.sinceOff} days since a day off` : ''}</p><div className="row btns">{m.onBreak ? <Go k="sm" on={resume}>Back to work</Go> : <Go k={m.over ? 'sm pri' : 'sm'} on={walk}>Take a walk</Go>}</div></div>;
 }
 /** Movement, vitamins, water and protein on the Command Centre: one tap each. */
 export function FuelStrip() {
   const D = useData(), day = T(), w = water(D, day, minuteOf(useUI().clock)), v = vitamins(D, day), p = protein(D, day);
-  return <section className="card pad grid g4 fuel" style={{ marginTop: 14, gap: 24 }} aria-label="Your body today">
+  return <section className="card pad grid g4 fuel" aria-label="Your body today">
     <MoveCol />
     <div><div className="row"><I of={Droplets} /><b style={{ fontWeight: 400 }}>Water</b><span className="sp num">{L(w.ml)} <span className="dim">of {L(w.target)}</span></span></div><div style={{ margin: '10px 0 12px' }}><Bar v={w.pct} c="var(--blue)" label="Water" /></div><WaterButtons sm /></div>
     <div><div className="row"><I of={Pill} /><b style={{ fontWeight: 400 }}>Vitamins</b><span className="sp dim">{v.length ? `${v.filter((x) => x.taken).length} of ${v.length}` : ''}</span></div>{v.length ? <ul style={{ display: 'grid', gap: 8, marginTop: 11 }}>{v.slice(0, 4).map(({ s, taken }) => <li key={s.id} className="row"><Tick on={taken} label={`${taken ? 'Untick' : 'Took'} ${s.name}`} onClick={() => run(toggleVitamin(s, day))} /><span style={taken ? { color: 'var(--ink3)', textDecoration: 'line-through' } : undefined}>{s.name}</span><span className="sp dim num">{s.time}</span></li>)}</ul> : <p className="sub" style={{ margin: '8px 0 10px' }}>Add what you take and the time. It stays here until you tick it.</p>}{!v.length && <Btn k="sm" onClick={() => openForm({ table: 'supplements', fields: ['name', 'dose', 'time', 'with_food', 'weekdays'], more: ['stock', 'notes'] })}>Add a vitamin</Btn>}</div>
-    <div><div className="row"><b style={{ fontWeight: 400 }}>Protein</b><span className="sp num">{p.g} g <span className="dim">of {p.target} g</span></span></div><div style={{ margin: '10px 0 12px' }}><Bar v={p.g / p.target} c="var(--green)" label="Protein" /></div><div className="row"><Btn k="sm" icon={Plus} onClick={() => addMeal()}>Log a meal</Btn><Btn k="sm ghost" onClick={() => go('nutrition')}>Open nutrition</Btn></div></div>
+    <div><div className="row"><I of={Egg} /><b style={{ fontWeight: 400 }}>Protein</b><span className="sp num">{p.g} g <span className="dim">of {p.target} g</span></span></div><div style={{ margin: '10px 0 12px' }}><Bar v={p.g / p.target} c="var(--green)" label="Protein" /></div><div className="row btns"><Btn k="sm" icon={Plus} onClick={() => addMeal()}>Log a meal</Btn><Btn k="sm ghost" onClick={() => go('nutrition')}>Open nutrition</Btn></div></div>
   </section>;
 }
 const SUP = { fields: ['name', 'dose', 'time', 'with_food', 'weekdays', 'active'], more: ['stock', 'notes'] };
