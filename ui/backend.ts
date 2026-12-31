@@ -13,6 +13,8 @@ export interface Backend {
   ask(o: AskOptions): Promise<string>;
   /** Web research. Sends only the given prompt, never your records. */
   research(prompt: string, signal?: AbortSignal, onText?: (full: string) => void): Promise<string>;
+  /** Protein for one meal. Sends only the words of that meal. */
+  protein(meal: string, signal?: AbortSignal): Promise<string>;
   /** Speech, where the view offers it. */
   dictation?(): Promise<any>;
   speak?(text: string): Promise<void>;

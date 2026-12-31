@@ -1,0 +1,2 @@
+import { body, guard, HttpError, limit, route } from '../../../../server/auth'; import { protein } from '../../../../server/ai';
+export const maxDuration = 60; export const POST = route(async (req) => { await guard(req); await limit('protein', 60, 86400); const { meal } = await body(req, 4000); if (typeof meal !== 'string' || !meal.trim() || meal.length > 400) throw new HttpError(400, 'Write what you ate first.'); return Response.json({ text: await protein(meal, req.signal) }); });

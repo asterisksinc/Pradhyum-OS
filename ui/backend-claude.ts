@@ -1,5 +1,6 @@
 /** Runs the app as a private page inside Claude: records live in the page's own database, Claude answers through the owner's account. */
 import { emptyData, ENTITIES, TABLES, type Data, type Row } from '../schema/entities';
+import { foodPrompt } from '../lib/food';
 import { checkProposals, proposalReply, readRecords, systemPrompt, TOOLS } from '../lib/ai';
 import { facts } from '../lib/engine';
 import { BackendError, type Backend } from './backend';
@@ -53,6 +54,7 @@ export const claudeBackend: Backend = {
     const sample = await use('sample'), ok = sample && (await sample.limits?.().catch(() => null)); if (!ok?.webSearch) throw new BackendError('Web search is not available in this view. The daily research still adds reels here.', 'no_search');
     try { return (await sample(prompt, { webSearch: true, signal, modelTier: 'default', ...(onText ? { onText: ({ text }: any) => { if (text && text !== 'Thinking...') onText(text); } } : {}) })).text; } catch (e: any) { throw new BackendError(e?.code === 'rate_limited' ? 'Your Claude usage limit is reached. Try again later.' : 'The search did not finish. Try again.', e?.code); }
   },
+  async protein(meal, signal) { const sample = await use('sample'); if (!sample) throw new BackendError('Claude is not available in this view.', 'no_ai'); try { return (await sample(foodPrompt(meal), { signal, modelTier: 'default' })).text; } catch (e: any) { throw new BackendError(e?.code === 'rate_limited' ? 'Your Claude usage limit is reached.' : 'Claude could not answer.', e?.code); } },
   async vidiq(tool, a) {
     const mcp = await use('mcp'); if (!mcp) throw new BackendError('vidIQ is not available in this view.', 'no_mcp');
     const [name, args] = tool === 'reels' ? ['vidiq_instagram_tiktok_outlier_search', { query: `${a.niche}`.slice(0, 480), audienceQuery: 'Culture/Region: India/Indian English; Global: true; Demographics: founders, freelancers and agency owners 18-35;', platforms: ['instagram'], datePostedAfter: `${a.from}T00:00:00Z`, resultsPerPlatform: 20 }] as const : ['vidiq_ig_profile', { handle: a.handle }] as const;

@@ -37,7 +37,7 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | supplements | Vitamin or supplement | 8 |
 | supplement_logs | Vitamin taken | 3 |
 | water_logs | Water | 3 |
-| meals | Meal | 9 |
+| meals | Meal | 11 |
 | journal_entries | Journal entry | 16 |
 | books | Book | 12 |
 | reading_sessions | Reading session | 4 |

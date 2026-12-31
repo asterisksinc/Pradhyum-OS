@@ -28,6 +28,7 @@ export const serverBackend: Backend = {
   },
   async speak(text) { if (!('speechSynthesis' in window)) throw new BackendError('Voice is not available in this browser.', 'no_tts'); const u = new SpeechSynthesisUtterance(text.slice(0, 3000)); u.lang = 'en-IN'; u.rate = 0.92; speechSynthesis.cancel(); speechSynthesis.speak(u); },
   async research(prompt, signal) { return (await (await call('/api/ai/research', { method: 'POST', body: JSON.stringify({ prompt }), signal })).json()).text; },
+  async protein(meal, signal) { return (await (await call('/api/ai/protein', { method: 'POST', body: JSON.stringify({ meal }), signal })).json()).text; },
   async upload(blob) { return (await (await call('/api/files', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).json()).id; },
   fileUrl: (id) => `/api/files/${id}`,
   async download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },
