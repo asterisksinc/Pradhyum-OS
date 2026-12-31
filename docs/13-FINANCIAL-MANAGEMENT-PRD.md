@@ -50,6 +50,7 @@ It has no bank connection. It cannot see, block or make a payment.
 | invoice_id | link to invoices |  |
 | purpose | choice: needed, planned treat, impulse |  |
 | reconciled | yes or no |  |
+| fixed | yes or no |  |
 | receipt | file |  |
 | notes | long text |  |
 

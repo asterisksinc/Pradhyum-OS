@@ -58,7 +58,7 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | sales_activities | Sales activity | 5 |
 | accounts | Account | 5 |
 | categories | Category | 5 |
-| transactions | Transaction | 18 |
+| transactions | Transaction | 19 |
 | budgets | Budget | 4 |
 | invoices | Invoice | 9 |
 | retainers | Retainer | 6 |

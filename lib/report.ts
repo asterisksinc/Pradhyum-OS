@@ -2,7 +2,8 @@
 import type { Data, Row } from '../schema/entities';
 import { bedLate, budgets, business, doneDays, firstDay, invoiceState, isSession, latestMetrics, live, minutesByDay, OFF, stretches, mrrOn, personal, settings, sleepSummary, streak, igSummary } from './engine';
 import { learnSummary } from './learn';
-import { addDays, addMonths, daysInMonth, diffDays, dur, fMonth, fShort, monthOf, range, rs, rsShort, weekday } from './time';
+import { dayLimit, daySpent } from './daily';
+import { addDays, addMonths, dayOf, daysInMonth, diffDays, dur, fMonth, fShort, monthOf, range, rs, rsShort, weekday } from './time';
 
 export interface Span { from: string; to: string; n: number }
 export interface Measure { key: string; area: string; label: string; now: number | null; was: number | null; show: (n: number) => string; way: 'up' | 'down' | 'none'; delta: number | null; verdict: 'better' | 'worse' | 'same' | 'new' }
@@ -39,6 +40,7 @@ const mean = (a: Record<string, number | null>) => { const v = Object.values(a).
 function slips(D: Data, r: R, S: any): Omit<Slip, 'again'>[] {
   const L: Omit<Slip, 'again'>[] = [], add = (key: string, area: string, weight: number, title: string, fact: string, fix: string) => L.push({ key, area, weight, title, fact, fix }), n = r.s.n;
   if (r.limit && r.limit.spent > r.limit.limit) { const top = r.me.byCat[0]; add('budget', 'Money', 10, 'You spent more than you said you would', `${rs(r.limit.spent)} against a limit of ${rs(r.limit.limit)}. ${top ? `${top.name} took the most, ${rs(top.amount)}.` : ''}`, `Set a separate limit for ${top?.name ?? 'your biggest category'} on day one, and check it every Sunday.`); }
+  const dl = dayLimit(D); if (dl) { const since = dl.created_at ? dayOf(dl.created_at) : r.s.from, on = r.days.filter((d) => d >= since), bad = on.filter((d) => daySpent(D, d) > dl.amount); if (bad.length >= 3 && bad.length >= on.length * 0.15) add('daily', 'Money', 9, 'You kept breaking your daily limit', `Over ${rs(dl.amount)} on ${bad.length} of ${on.length} days.`, 'Check what is left before you pay, not after. If something can wait, buy it tomorrow.'); }
   if (r.me.impulse > 0 && (r.me.impulse >= r.me.expenses * 0.05)) add('impulse', 'Money', 8, 'Impulse buying cost you', `${rs(r.me.impulse)} marked as impulse, ${pct(r.me.impulse / r.me.expenses)} of what you spent.`, 'Run “Should I buy this?” before anything you did not plan that morning.');
   if (r.bought.length) add('ignored', 'Money', 7, 'You bought things after being told not to', `${r.bought.slice(0, 3).map((b) => `${b.item}, ${rs(b.amount)}`).join('; ')}.`, 'When the answer is “Do not buy”, wait one night before deciding.');
   if (ever(D, 'transactions') && r.spendDays < n * 0.5) add('untracked', 'Money', 5, 'Half your days have no expenses logged', `You logged on ${r.spendDays} of ${n} days, so the real spending may be higher.`, 'Log each payment while the app that paid is still open.');

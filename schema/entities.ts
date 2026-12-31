@@ -165,9 +165,9 @@ export const ENTITIES: Record<string, Entity> = {
     date: date('Date', { req: true, idx: true }), time: time('Time'), description: text('What for'), merchant: text('Merchant'), category_id: ref('Category', 'categories'),
     account_id: ref('Account', 'accounts'), to_account_id: ref('To account', 'accounts'), method: en('Paid with', ['UPI', 'Card', 'Cash', 'Bank transfer', 'Other']),
     project_id: ref('Project', 'projects'), invoice_id: ref('Invoice paid', 'invoices'), purpose: en('Why', ['needed', 'planned treat', 'impulse'], { hint: 'Be honest — this is how the pattern shows up' }),
-    reconciled: bool('Matched with statement', { def: false }), receipt: file('Receipt'), notes: long('Notes') }, audit: true },
+    reconciled: bool('Matched with statement', { def: false }), fixed: bool('Fixed monthly cost', { def: false, hint: 'Left out of your daily limit' }), receipt: file('Receipt'), notes: long('Notes') }, audit: true },
   budgets: { label: 'Budget', title: 'id', fields: {
-    ledger: en('Ledger', ['personal', 'business']), category_id: ref('Category', 'categories', { hint: 'Leave empty for the overall limit' }), period: en('Every', ['month', 'week']), amount: money('Limit', { req: true, min: 1 }) }, audit: true },
+    ledger: en('Ledger', ['personal', 'business']), category_id: ref('Category', 'categories', { hint: 'Leave empty for the overall limit' }), period: en('Every', ['month', 'week', 'day']), amount: money('Limit', { req: true, min: 1 }) }, audit: true },
   invoices: { label: 'Invoice', title: 'client', fields: {
     client: text('Client', { req: true }), number: text('Invoice number'), project_id: ref('Project', 'projects'), kind: en('Kind', ['project', 'retainer']), amount: money('Amount', { req: true, min: 1 }), issue_date: date('Issued', { req: true, idx: true }), due_date: date('Due'),
     status: en('Status', ['draft', 'issued', 'cancelled'], { def: 'issued' }), notes: long('Notes') }, audit: true },
