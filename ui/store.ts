@@ -76,6 +76,8 @@ const us = new Set<() => void>(); export const ui = (p: Partial<UI>) => { U = { 
 export const useUI = () => useSyncExternalStore((f) => { us.add(f); return () => us.delete(f); }, () => U, () => U);
 export const openForm = (f: FormReq) => ui({ form: f, menu: null });
 let ak = 0; export const ask = (a: Omit<AskReq, 'key'>) => ui({ ask: { ...a, key: ++ak }, menu: null, palette: false });
+/** Closes only the window it was made for, so a slow save cannot shut one opened after it. */
+export const closerOf = (s: UI['sheet']) => () => { if (U.sheet === s) ui({ sheet: null }); };
 export const sheet = (name: string, arg?: any) => ui({ sheet: { name, arg }, menu: null });
 
 /* ---------- routes ---------- */
