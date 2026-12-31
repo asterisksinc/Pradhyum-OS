@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Droplets, Footprints, Pencil, Pill, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import { live, moveState, protein, settings, streak, doneDays, vitamins, water, weightNow } from '../../lib/engine';
 import { addDays, clock, dur, fLong, minuteOf, range, rel, toMin, WD, weekday } from '../../lib/time';
 import { ask, erase, go, openForm, remove, run, setSetting, today as T, useData, useUI } from '../store';
-import { addMeal, countMeal } from './meal';
+import { addMeal, countMeal, countOld } from './meal';
 import { drink, resume, toggleVitamin, walk } from '../actions';
 import { Bar, Btn, Card, Chip, Dots, Empty, Go, I, Ib, Modal, Page, Stat, Tick } from '../kit';
 
@@ -27,6 +27,7 @@ export function FuelStrip() {
 const SUP = { fields: ['name', 'dose', 'time', 'with_food', 'weekdays', 'active'], more: ['stock', 'notes'] };
 export default function Nutrition() {
   const D = useData(), now = useUI().clock, today = T(), [day, setDay] = useState(today), [tg, setTg] = useState(false), S = settings(D), w = water(D, day, day === today ? minuteOf(now) : 1440), v = vitamins(D, day), p = protein(D, day), week = range(addDays(today, -6), 7), off = live(D.supplements).filter((s) => !v.some((x) => x.s.id === s.id)), vs = streak(doneDays(D, 'vitamins'), today), ws = streak(doneDays(D, 'water'), today, 1), nm = minuteOf(now);
+  useEffect(() => { countOld().catch(() => { /* the Count protein button stays */ }); }, []);
   const nextW = w.behind > 0 && day === today ? `About ${L(w.behind)} behind an even pace. Two glasses now, then one an hour.` : w.pct >= 1 ? 'Target reached.' : day === today ? 'On pace.' : '';
   const coach = (prompt: string) => ask({ mode: 'nutrition', title: 'Nutrition coach', prompt });
   return <Page title="Nutrition" sub="Vitamins, water and food, matched to how hard you train." acts={<><Btn onClick={() => setTg(true)}>Targets</Btn><Btn icon={Sparkles} onClick={() => coach('Look at my last few days of food, protein, water and training. What should I change first?')}>Ask my coach</Btn><Btn k="pri" icon={Plus} onClick={() => addMeal({ date: day })}>Log a meal</Btn></>}>

@@ -12,6 +12,7 @@ export const by = (rows: Row[], id: unknown) => rows.find((r) => r.id === id);
 
 /* ---------- settings ---------- */
 export const DEFAULTS = {
+  my_foods: {} as Record<string, number>, // protein you typed for a food the list did not know
   owner: 'Pradhyumn', timezone: 'Asia/Kolkata', day_start: '09:00', day_end: '21:00', target_min: 480, min_workday: 120, workdays: [0, 1, 2, 3, 4, 5], work_grace: 1,
   sales_targets: { 'Prospect researched': 5, 'Outreach sent': 5, 'Follow-up': 3 } as Record<string, number>,
   posts_per_week: 3, workouts_per_week: 5, salary: 0, warn: [70, 90, 100], cooling_days: 7, cooling_from: 200000, theme: 'light', portrait: '', becoming: 'Someone the people around me are proud of. Someone others look up to, follow and trust, and whose decisions they respect.', onboarded: false, capacity: 0.8, sales_block: '10:00', workout_time: '18:30', growth_time: '21:30', ig_handle: 'pradhyum.dhondi', niche: 'agency building, design business, MMA, entrepreneurship in India', water_ml: 4000, water_train_ml: 0, glass_ml: 250, protein_g: 0, bedtime: '23:30', bedtime_late: '', wake_time: '07:30', night_lock: true, wish_pct: 10, sleep_min: 480, nudges: 'sometimes', break_every: 50, walk_min: 30, max_day: 600, chime: true, com_start: '', level: 'intermediate',
