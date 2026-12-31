@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3, "name": "Night Lock", "version": "1.0", "minimum_chrome_version": "111",
+  "description": "Closes reels, shorts and streaming sites after your bedtime. Records nothing.",
+  "permissions": ["storage", "alarms", "webNavigation"],
+  "host_permissions": ["https://*.instagram.com/*", "https://*.youtube.com/*", "https://*.netflix.com/*", "https://*.primevideo.com/*", "https://*.hotstar.com/*", "https://*.jiocinema.com/*", "https://*.sonyliv.com/*", "https://*.zee5.com/*", "https://*.tiktok.com/*", "https://*.facebook.com/*", "https://*.x.com/*", "https://*.twitter.com/*", "https://*.reddit.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Night Lock", "default_popup": "options.html" },
+  "options_page": "options.html"
+}

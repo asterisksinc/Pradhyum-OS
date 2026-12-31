@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.ui-check
+.reels-inbox.json
+.report-doc.md

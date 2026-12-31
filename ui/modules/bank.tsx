@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { balance, lastCheck, live } from '../../lib/engine';
+import { fShort, rs, toPaise } from '../../lib/time';
+import { create, openForm, today as T, toast, useData } from '../store';
+import { Btn, Empty, Go, Modal } from '../kit';
+/** On the first of the month you read the number off the bank. The ledger restarts from it, and the difference shows what was never logged. */
+export function BankSheet({ close }: { close: () => void }) {
+  const D = useData(), [today] = useState(T), [A] = useState(() => live(D.accounts).map((a) => ({ a, had: balance(D, a), first: !lastCheck(D, a) }))), [v, set] = useState<Record<string, string>>({}), [err, setErr] = useState('');
+  const save = async () => { const rows = A.filter((x) => (v[x.a.id] ?? '').trim()); if (!rows.length) return setErr('Enter at least one balance.'); const P = rows.map((x) => ({ x, p: toPaise(v[x.a.id].replace('−', '-')) })); if (P.some((q) => q.p === null || Number.isNaN(q.p))) return setErr('One of these is not a number.'); for (const { x, p } of P) await create('balance_checks', { account_id: x.a.id, date: today, amount: p, gap: x.first ? 0 : p! - x.had }); const miss = P.filter((q) => !q.x.first).reduce((n, q) => n + (q.x.had - q.p!), 0); close(); toast(miss > 100 ? `Saved. ${rs(miss)} left your accounts without being logged` : 'Balances saved'); };
+  return <Modal title="What does your bank say?" onClose={close} foot={<><Btn onClick={close}>Cancel</Btn><Go k="pri" on={save}>Save balances</Go></>}>{A.length ? <div className="stack">{A.map(({ a, had, first }) => <div className="fld" key={a.id}><label htmlFor={'bk-' + a.id}>{a.name}</label><div className="moneyin"><input id={'bk-' + a.id} inputMode="decimal" value={v[a.id] ?? ''} placeholder="0" onChange={(e) => { set({ ...v, [a.id]: e.target.value }); setErr(''); }} /></div>{!first && <span className="hint">Your records say {rs(had)}. Last checked {fShort(lastCheck(D, a)!.date)}.</span>}</div>)}</div> : <Empty title="No accounts" action={<Btn onClick={() => { close(); openForm({ table: 'accounts', preset: { opening_date: today } }); }}>Add account</Btn>} />}{err && <p className="err" role="alert" style={{ marginTop: 10 }}>{err}</p>}</Modal>;
+}

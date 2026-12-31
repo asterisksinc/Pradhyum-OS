@@ -1,0 +1,2 @@
+import { guard, route } from '../../../server/auth'; import { loadAll } from '../../../server/repo';
+export const dynamic = 'force-dynamic'; export const GET = route(async (req) => { await guard(req); return Response.json({ app: 'Pradhyumn OS', version: 1, exported_at: new Date().toISOString(), data: await loadAll() }, { headers: { 'content-disposition': 'attachment; filename="pradhyumn-os.json"', 'cache-control': 'no-store' } }); });

@@ -1,0 +1,2 @@
+import { body, guard, HttpError, limit, route } from '../../../../server/auth'; import { research } from '../../../../server/ai';
+export const maxDuration = 120; export const POST = route(async (req) => { await guard(req); await limit('research', 10, 86400); const { prompt } = await body(req, 20_000); if (typeof prompt !== 'string' || !prompt) throw new HttpError(400, 'Nothing to search for.'); return Response.json({ text: await research(prompt, req.signal) }); });
