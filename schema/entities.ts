@@ -115,7 +115,7 @@ export const ENTITIES: Record<string, Entity> = {
   water_logs: { label: 'Water', title: 'date', fields: { date: date('Date', { req: true, idx: true }), at: ts('Time', { req: true }), ml: int('Millilitres', { req: true, min: 10, max: 3000, def: 250 }) } },
   meals: { label: 'Meal', title: 'what', fields: {
     what: text('What did you eat?', { req: true }), date: date('Date', { req: true, idx: true }), time: time('Time'), kind: en('Meal', ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-workout', 'Post-workout']), source: en('From', ['home', 'ordered in', 'ate out']),
-    protein_g: int('Protein (grams)', { min: 0, max: 300, hint: 'A rough number is fine' }), veg: bool('Had vegetables or fruit', { def: false }), photo: file('Photo'), notes: text('Notes'), foods: long('What the protein came from'), counted_by: en('Protein counted by', ['you', 'food list', 'claude'], { def: 'you' }) } },
+    protein_g: int('Protein (grams)', { min: 0, max: 300, hint: 'A rough number is fine' }), veg: bool('Had vegetables or fruit', { def: false }), photo: file('Photo'), notes: text('Notes'), foods: long('What the protein came from'), nutrients: long('Other nutrients (worked out)'), counted_by: en('Protein counted by', ['you', 'food list', 'claude'], { def: 'you' }) } },
   journal_entries: { label: 'Journal entry', title: 'title', fields: {
     title: text('Title'), date: date('Date', { req: true, idx: true }), written_at: ts('Written at'), mood: int('Mood (1–5)', { min: 1, max: 5 }), body: rich('Thoughts'),
     q_accomplished: long('What did I accomplish today?'), q_failed: long('What did I fail to complete?'), q_procrastinated: long('Why did I procrastinate?'),

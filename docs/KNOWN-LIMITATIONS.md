@@ -10,3 +10,10 @@
 - The website version has no microphone recording and no second login factor.
 - The website is built and tested locally. It is not deployed.
 - Night Lock is not in the Chrome store. It is loaded by hand.
+
+## Nutrients from food
+- Figures are estimates: each food has a standard recipe (`lib/recipes.ts`) worked out from the Indian Food Composition Tables 2017, ICMR-NIN (`lib/ingredients.ts`). Oil, portion and brand change the real amount.
+- Vitamin B12 is not in those tables and follows the NIH Office of Dietary Supplements list. Goat, rohu, crab, prawns and pork use near relatives.
+- Milk, paneer and ghee vitamin A, and oil, ghee and chicken-leg energy, are corrected because the table is blank or misprinted.
+- Vitamin tablets, minerals in protein powder, fortified foods, salt (sodium) and vitamin D are not counted.
+- Daily amounts are ICMR-NIN 2020 for an adult man with moderate activity.
