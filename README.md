@@ -7,7 +7,7 @@ npm install
 npm test               # rules
 npm run artifact       # builds the Claude page into artifact/
 cp .env.example .env.local   # then fill it in
-npm run build && npm start   # website, needs DATABASE_URL and SETUP_CODE
+npm run build && npm start   # website, needs DATABASE_URL
 ```
 
 - Start with `docs/00-PRODUCT-VISION.md`. Deployment steps are in `docs/20-DEPLOYMENT-GUIDE.md`.

@@ -6,7 +6,7 @@ Only the owner can read or write the data. Claude, storage and voice run through
 
 ## On the website
 
-- First visit needs a setup code kept on the server. It works once.
+- The first password can be chosen once, within three hours of a deploy. It is asked for once a day; each day starts at 5 am.
 - Password stored with scrypt. Sessions are random, stored hashed, and sent only in a secure cookie.
 - Every route checks the session. Writes from other websites are refused.
 - Wrong passwords are limited in the database, so the limit holds across servers.

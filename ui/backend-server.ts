@@ -17,7 +17,7 @@ export const serverBackend: Backend = {
     return get();
   },
   async put(table, row, _before, actor) { await call(`/api/data/${table}/${row.id}`, { method: 'PUT', body: JSON.stringify({ row, actor }) }); },
-  async bulk(rows) { for (let i = 0; i < rows.length; i += 400) await call('/api/import', { method: 'POST', body: JSON.stringify({ rows: rows.slice(i, i + 400) }) }); changed?.(await (await call('/api/data')).json()); },
+  async bulk(rows) { for (let i = 0; i < rows.length; i += 1500) await call('/api/import', { method: 'POST', body: JSON.stringify({ rows: rows.slice(i, i + 1500) }) }); changed?.(await (await call('/api/data')).json()); },
   async ask({ mode, messages, onText, onProposals, signal, shareJournal }) {
     const r = await call('/api/ai', { method: 'POST', body: JSON.stringify({ mode, messages, shareJournal }), signal }), rd = r.body!.getReader(), dec = new TextDecoder(); let buf = '', text = '';
     for (;;) {

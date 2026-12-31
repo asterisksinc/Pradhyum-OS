@@ -3,13 +3,16 @@ import { createHash, randomBytes, scrypt as _s, timingSafeEqual } from 'node:cry
 import { promisify } from 'node:util';
 import { cookies, headers } from 'next/headers';
 import { pool } from './db';
-const scrypt = promisify(_s) as (p: string, s: Buffer, n: number) => Promise<Buffer>, NAME = 'pos_session', DAYS = 30, sha = (s: string) => createHash('sha256').update(s).digest('hex');
+const scrypt = promisify(_s) as (p: string, s: Buffer, n: number) => Promise<Buffer>, NAME = 'pos_session', sha = (s: string) => createHash('sha256').update(s).digest('hex');
 export class HttpError extends Error { constructor(public status: number, message: string, public code = 'error') { super(message); } }
 export async function hash(p: string) { const s = randomBytes(16); return s.toString('hex') + ':' + (await scrypt(p, s, 64)).toString('hex'); }
 export async function verify(p: string, h: string) { const [s, k] = h.split(':'), a = Buffer.from(k, 'hex'); return timingSafeEqual(a, await scrypt(p, Buffer.from(s, 'hex'), a.length)); }
 export const same = (a: string, b: string) => timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
 export const ownerExists = async () => (await pool().query('SELECT 1 FROM owner')).rowCount! > 0;
-export async function signIn() { const t = randomBytes(32).toString('base64url'); await pool().query('DELETE FROM sessions WHERE expires_at < now()'); await pool().query(`INSERT INTO sessions (token_hash, expires_at, agent) VALUES ($1, now() + interval '${DAYS} days', $2)`, [sha(t), (await headers()).get('user-agent')?.slice(0, 200)]); (await cookies()).set(NAME, t, { httpOnly: true, secure: process.env.NODE_ENV === 'production' && !process.env.INSECURE_COOKIES, sameSite: 'lax', path: '/', maxAge: DAYS * 86400 }); }
+export const setupOpen = () => Date.now() < Number(process.env.SETUP_UNTIL ?? 0);
+/** Seconds until the next 5 am in India, so the password is asked for once a day and never in the middle of a late evening. */
+export const untilMorning = (now = Date.now()) => { const s = Math.floor(now / 1000) + 5.5 * 3600 - 5 * 3600; return 86400 - (s % 86400); };
+export async function signIn() { const t = randomBytes(32).toString('base64url'), left = untilMorning(); await pool().query('DELETE FROM sessions WHERE expires_at < now()'); await pool().query('INSERT INTO sessions (token_hash, expires_at, agent) VALUES ($1, now() + make_interval(secs => $3), $2)', [sha(t), (await headers()).get('user-agent')?.slice(0, 200), left]); (await cookies()).set(NAME, t, { httpOnly: true, secure: process.env.NODE_ENV === 'production' && !process.env.INSECURE_COOKIES, sameSite: 'lax', path: '/', maxAge: left }); }
 export async function signOut() { const c = await cookies(), t = c.get(NAME)?.value; if (t) await pool().query('DELETE FROM sessions WHERE token_hash = $1', [sha(t)]); c.delete(NAME); }
 export async function signedIn() { const t = (await cookies()).get(NAME)?.value; return !!t && (await pool().query('SELECT 1 FROM sessions WHERE token_hash = $1 AND expires_at > now()', [sha(t)])).rowCount! > 0; }
 /** Counts hits in the database, so the limit holds across server instances. */
