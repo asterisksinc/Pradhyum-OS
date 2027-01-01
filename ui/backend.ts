@@ -1,25 +1,15 @@
-/** The app talks to one of two backends through this interface: the Vercel API, or Claude's own storage. */
-import type { Mode } from '../lib/engine';
+/** Where records are kept. The app talks to storage only through this interface. No AI service is part of it. */
 import type { Data, Row } from '../schema/entities';
-import type { Proposal } from '../lib/ai';
 
-export interface AskOptions { mode: Mode; messages: { role: 'user' | 'assistant'; content: string }[]; onText?: (full: string) => void; onProposals?: (p: Proposal[]) => void; signal?: AbortSignal; data: () => Data; shareJournal?: boolean }
 export class BackendError extends Error { constructor(message: string, public code = 'error') { super(message); } }
 export interface Backend {
   kind: 'server' | 'claude';
   load(onChange: (d: Data) => void, onFail: (m: string) => void): Promise<Data>;
-  put(table: string, row: Row, before: Row | null, actor: 'you' | 'claude'): Promise<void>;
+  put(table: string, row: Row, before: Row | null): Promise<void>;
   bulk(rows: { table: string; row: Row }[]): Promise<void>;
-  ask(o: AskOptions): Promise<string>;
-  /** Web research. Sends only the given prompt, never your records. */
-  research(prompt: string, signal?: AbortSignal, onText?: (full: string) => void): Promise<string>;
-  /** Protein for one meal. Sends only the words of that meal. */
-  protein(meal: string, signal?: AbortSignal): Promise<string>;
   /** Speech, where the view offers it. */
   dictation?(): Promise<any>;
   speak?(text: string): Promise<void>;
-  /** Breakout reels and public account numbers from vidIQ, when it is connected. Each call uses vidIQ credits. */
-  vidiq?(tool: 'reels' | 'profile', arg: { niche?: string; from?: string; handle?: string }): Promise<string>;
   upload(blob: Blob): Promise<string>;
   fileUrl(id: string): string;
   download(name: string, text: string, type: string): Promise<void>;

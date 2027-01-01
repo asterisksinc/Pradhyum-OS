@@ -121,7 +121,7 @@ export const ENTITIES: Record<string, Entity> = {
     q_accomplished: long('What did I accomplish today?'), q_failed: long('What did I fail to complete?'), q_procrastinated: long('Why did I procrastinate?'),
     q_distraction: long('What was my biggest distraction?'), q_learned: long('What I learned'), q_grateful: long('What am I grateful for?'),
     q_improve: long('What should I improve tomorrow?'), q_tomorrow: long("What is tomorrow's most important task?"),
-    tags: tags('Tags'), image: file('Image'), private: bool('Never share with Claude', { def: false }) } },
+    tags: tags('Tags'), image: file('Image'), private: bool('Keep out of downloads', { def: false }) } },
   books: { label: 'Book', title: 'title', fields: {
     title: text('Title', { req: true }), author: text('Author'), category: text('Category'), status: en('Status', ['Want to read', 'Reading', 'Completed', 'On hold', 'Abandoned']),
     total_pages: int('Total pages', { min: 1, max: 20000 }), current_page: int('Current page', { def: 0, min: 0, max: 20000 }), start_date: date('Started'), target_date: date('Finish by'), finished_on: date('Finished on'),
@@ -184,6 +184,8 @@ export const ENTITIES: Record<string, Entity> = {
     cost: money('Estimated cost'), date: date('Date'), location: text('Where'), goal_id: ref('Goal', 'goals'), notes: long('Notes') } },
   ai_threads: { label: 'Conversation', title: 'title', fields: { title: text('Title', { req: true }) } },
   ai_messages: { label: 'Message', title: 'role', fields: { thread_id: ref('Conversation', 'ai_threads', { req: true }), role: en('Role', ['user', 'assistant']), content: long('Content', { req: true }) } },
+  memories: { label: 'Stored fact', title: 'question', fields: { question: text('Question or topic', { req: true }), answer: long('Answer', { req: true }), words: text('Other words for it', { hint: 'Optional. Different words you might use when you ask' }), topic: en('Topic', ['Business', 'Clients', 'Sales', 'Brand and design', 'Money', 'Me', 'Health', 'Learning', 'Other'], { def: 'Other' }) } },
+  questions: { label: 'Question without an answer', title: 'question', fields: { question: text('Question', { req: true }), times: int('Times asked', { def: 1, min: 1 }), last_on: date('Last asked', { req: true }), status: en('Status', ['open', 'answered', 'ignored'], { idx: true }) } },
   reviews: { label: 'Review', title: 'kind', fields: { kind: en('Kind', ['daily', 'weekly', 'monthly', 'journal', 'finance']), date: date('Date', { req: true }), body: long('Review') } },
   reports: { label: 'Saved report', title: 'month', fields: { month: text('Month', { req: true, idx: true }), score: num('Promises kept (%)'), answer: text('Verdict'), days: int('Days of records'), figures: long('Figures'), body: long('Report') } },
   balance_checks: { label: 'Bank check', title: 'date', fields: { account_id: ref('Account', 'accounts', { req: true }), date: date('Date', { req: true, idx: true }), amount: money('Balance the bank shows', { req: true }), gap: money('Difference found') }, audit: true },

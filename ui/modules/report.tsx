@@ -1,9 +1,9 @@
-import { Check, ChevronLeft, ChevronRight, Download, RotateCcw, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Download, RotateCcw, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { live, settings } from '../../lib/engine';
 import { headline, monthReport, reportText, scoreHistory, type Measure } from '../../lib/report';
 import { addMonths, dayOf, fMonth, fShort, monthOf, rs } from '../../lib/time';
-import { ask, backend, create, erase, fail, go, openForm, today as T, toast, useData, useRoute, useUI } from '../store';
+import { backend, create, erase, fail, go, openForm, today as T, toast, useData, useRoute, useUI } from '../store';
 import { FROM_REPORT, known, METRICS } from '../../lib/series';
 import { Explorer } from './explore';
 import { Bar, Btn, Card, Chip, Dots, Empty, Go, I, Ib, Page } from '../kit';
@@ -20,7 +20,7 @@ export default function ReportPage() {
   const taken = live(D.commitments).filter((c) => c.month === r.next), prevPhoto = live(D.body_metrics).filter((b) => b.photo && b.id !== r.photo?.id && (!r.photo || b.date < r.photo.date)).sort((a, b) => (a.date < b.date ? 1 : -1))[0], top = r.money.byCat.slice(0, 5), nm = fMonth(r.next + '-01').split(' ')[0];
   const frozen = live(D.reports).find((x) => x.month === month);
   const commit = async () => { for (const c of taken) await erase('commitments', c.id); for (const f of r.focus) await create('commitments', { month: r.next, key: f.key, title: f.title, plan: f.fix }); toast(`Three promises set for ${nm}. Its report will check them.`.replace('Three promises', r.focus.length === 1 ? 'One promise' : r.focus.length === 2 ? 'Two promises' : 'Three promises')); };
-  return <Page title="Report" sub={`${fShort(r.span.from)} to ${fShort(r.span.to)}${r.open ? ', so far' : ''}. Every figure comes from what you recorded.`} acts={<>{nav}<Btn icon={Download} onClick={() => backend.download(`report-${month}.md`, reportText(r, true), 'text/markdown').catch(fail)}>Download</Btn><Btn k="pri" icon={Sparkles} disabled={!r.ready} onClick={() => ask({ mode: 'report', title: `${r.name} report`, prompt: `Here is my report.\n\n${reportText(r)}` })}>Ask Claude about it</Btn></>}>
+  return <Page title="Report" sub={`${fShort(r.span.from)} to ${fShort(r.span.to)}${r.open ? ', so far' : ''}. Every figure comes from what you recorded.`} acts={<>{nav}<Btn icon={Download} onClick={() => backend.download(`report-${month}.md`, reportText(r, true), 'text/markdown').catch(fail)}>Download</Btn></>}>
     <section className="now" aria-label="Are you making progress?"><p className="q">Are you making progress?</p><h2 style={{ maxWidth: '30ch' }}>{headline(r)}</h2><p className="why">{!r.ready ? 'A month needs at least a week of records before it can be judged fairly. Keep logging; this page fills in by itself.' : r.score === null ? 'Log a little of everything and an overall score appears here.' : <>You kept <b>{pct(r.score)}</b> of what you promised yourself{r.last !== null ? <>, {Math.round(r.score * 100) === Math.round(r.last * 100) ? 'the same as' : r.score > r.last ? 'up from' : 'down from'} {pct(r.last)} {r.open ? 'at this point last month' : 'the month before'}</> : ''}.{r.slips.some((x) => x.again) ? ` ${r.slips.filter((x) => x.again).length === 1 ? 'One mistake was' : `${r.slips.filter((x) => x.again).length} mistakes were`} repeated from last month.` : ''}</>}</p>
       {hist.filter((h) => h.score !== null).length > 1 && <div style={{ maxWidth: 330, marginTop: 20 }}><Dots label="Promises kept, month by month" rows={8} h={84} max={100} fmt={(x) => (x ? `${x}%` : 'No records')} data={hist.map((h) => ({ label: fMonth(h.month + '-01').split(' ')[0].slice(0, 3), value: h.score === null ? 0 : Math.round(h.score * 100), color: h.month === month ? 'var(--accent)' : 'var(--ink3)' }))} /></div>}</section>
     <div ref={ex} style={{ marginTop: 14, scrollMarginTop: 76 }}><Explorer D={D} month={month} today={today} metric={metric} setMetric={setMetric} /></div>

@@ -12,7 +12,7 @@ A place to put the day down, with a title, the thought, and what was learned.
 
 ## Privacy
 
-Claude never receives journal text unless he shares it for that one request. The report download includes learnings because he downloads it himself.
+Journal text never leaves the portal. “Find patterns” counts the words that come back in his answers. The report download includes learnings because he downloads it himself.
 
 ## Data
 

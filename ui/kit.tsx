@@ -61,7 +61,7 @@ export function Trend({ data, fmt = String, label, h = 150, color = 'var(--accen
 export const Heat = ({ days, on, color, label }: { days: string[]; on: Set<string>; color?: string; label: string }) => <div className="scroll" style={{ paddingBottom: 4 }}><div className="heat" role="img" aria-label={`${label}: ${days.filter((d) => on.has(d)).length} of the last ${days.length} days`} style={{ '--c': color } as CSSProperties}>{days.map((d) => <i key={d} className={on.has(d) ? 'on' : ''} title={`${d}${on.has(d) ? ': done' : ''}`} />)}</div></div>;
 export const TileHead = ({ children }: { children: ReactNode }) => <span className="h">{children}<ArrowUpRight size={16} strokeWidth={1.7} aria-hidden /></span>;
 
-/** Claude's answers as plain formatted text. Built from elements, never from HTML. */
+/** Simple marked-up text. Built from elements, never from HTML. */
 export function Md({ text, links }: { text: string; links?: boolean }) {
   const plain = (s: string) => s.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g).map((p, i) => p.startsWith('**') ? <b key={i}>{p.slice(2, -2)}</b> : p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : p.startsWith('*') && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : p);
   const inline = (s: string): ReactNode => links ? s.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\)|https:\/\/[^\s)<>"\]]+)/g).map((x, i) => { const m = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(x), u = m ? m[2] : x.startsWith('https://') ? x.replace(/[.,;:]+$/, '') : ''; return u ? <a key={i} href={u} target="_blank" rel="noreferrer">{m ? m[1] : u.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)}</a> : <span key={i}>{plain(x)}</span>; }) : plain(s);

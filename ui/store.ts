@@ -34,28 +34,28 @@ export const fail = (e: unknown) => toast(e instanceof InvalidRow ? Object.value
 const place = (table: string, row: Row | null, id: string) => { const rest = S.data[table].filter((r) => r.id !== id); set({ data: { ...S.data, [table]: row ? [...rest, row] : rest } }); };
 /** Saves wait for earlier saves of the same record, and of any record they point at, so nothing arrives out of order. */
 const inflight = new Map<string, Promise<unknown>>();
-async function save(table: string, row: Row, before: Row | null, actor: 'you' | 'claude') {
+async function save(table: string, row: Row, before: Row | null) {
   const k = `${table}/${row.id}`; pending.set(k, row); place(table, row, row.id); set({ saving: S.saving + 1 });
   const wait = [row.id, ...Object.entries(ENTITIES[table].fields).filter(([, f]) => f.t === 'ref').map(([n]) => row[n] as string)].map((id) => inflight.get(id)).filter(Boolean);
-  const job = Promise.allSettled(wait).then(() => backend.put(table, row, before, actor)); inflight.set(row.id, job);
+  const job = Promise.allSettled(wait).then(() => backend.put(table, row, before)); inflight.set(row.id, job);
   try { await job; }
   catch (e) { if (pending.get(k) === row) { pending.delete(k); place(table, before, row.id); } throw e instanceof BackendError ? e : new BackendError((e as Error)?.message ?? 'Not saved'); }
   finally { if (inflight.get(row.id) === job) inflight.delete(row.id); if (pending.get(k) === row) pending.delete(k); set({ saving: S.saving - 1 }); }
 }
-type Opt = { actor?: 'you' | 'claude' };
+
 /** Validates, shows the change at once, then saves. Rejects (and rolls back) if saving fails. */
-export async function create(table: string, input: Record<string, unknown>, o: Opt = {}): Promise<Row> {
+export async function create(table: string, input: Record<string, unknown>): Promise<Row> {
   const now = new Date().toISOString(), row = { ...clean(table, input), id: (input.id as string) ?? crypto.randomUUID(), created_at: now, updated_at: now, deleted_at: null } as Row;
   const bad = crossCheck(table, row, S.data); if (Object.keys(bad).length) throw new InvalidRow(bad);
-  await save(table, row, null, o.actor ?? 'you'); return row;
+  await save(table, row, null); return row;
 }
-export async function update(table: string, id: string, patch: Record<string, unknown>, o: Opt = {}): Promise<Row> {
+export async function update(table: string, id: string, patch: Record<string, unknown>): Promise<Row> {
   const before = S.data[table].find((r) => r.id === id); if (!before) throw new BackendError(`This ${ENTITIES[table].label.toLowerCase()} no longer exists.`);
   const row = { ...before, ...clean(table, patch, true), updated_at: new Date().toISOString() } as Row, bad = crossCheck(table, row, S.data);
   const touched = Object.fromEntries(Object.entries(bad).filter(([k]) => k in patch || ENTITIES[table].fields[k]?.t !== 'ref')); if (Object.keys(touched).length) throw new InvalidRow(touched);
-  await save(table, row, before, o.actor ?? 'you'); return row;
+  await save(table, row, before); return row;
 }
-const setDeleted = (table: string, id: string, at: string | null) => { const b = S.data[table].find((r) => r.id === id)!; return save(table, { ...b, deleted_at: at, updated_at: new Date().toISOString() }, b, 'you'); };
+const setDeleted = (table: string, id: string, at: string | null) => { const b = S.data[table].find((r) => r.id === id)!; return save(table, { ...b, deleted_at: at, updated_at: new Date().toISOString() }, b); };
 /** Hides the record and offers undo. Nothing is erased. */
 export async function remove(table: string, id: string) { await setDeleted(table, id, new Date().toISOString()); toast(`${ENTITIES[table].label} deleted`, { undo: () => setDeleted(table, id, null).catch(fail) }); }
 export const restore = (table: string, id: string) => setDeleted(table, id, null);
@@ -68,7 +68,7 @@ export const today = () => dayOf();
 /* ---------- tiny UI state shared across screens ---------- */
 type UI = { form: null | FormReq; ask: null | AskReq; palette: boolean; menu: null | MenuReq; sheet: null | { name: string; arg?: any }; clock: number };
 export interface FormReq { table: string; row?: Row; preset?: Record<string, unknown>; fields?: string[]; more?: string[]; title?: string; onSaved?: (r: Row) => void }
-export interface AskReq { mode: any; prompt?: string; title?: string; shareJournal?: boolean; key: number }
+export interface AskReq { prompt?: string; key: number }
 export interface MenuReq { x: number; y: number; items: (MenuItem | null)[] }
 export interface MenuItem { label: string; icon?: any; run: () => void; bad?: boolean }
 let U: UI = { form: null, ask: null, palette: false, menu: null, sheet: null, clock: Date.now() };

@@ -7,7 +7,7 @@ Get everything out of his head and stop quiet postponing.
 ## Behaviour
 
 - Views: today, all, board, matrix, by company, by client.
-- “Empty my head” turns lines into tasks. Claude may sort them; each is approved.
+- “Empty my head” turns lines into tasks. “today”, “tomorrow” and a client’s name are read from the line. “Break it down” offers the usual steps for that kind of work, from a fixed list.
 - Every postponement asks for a reason and is counted. The first due date is kept.
 - After two postponements the app offers to break the task down.
 - Blocked tasks record who or what they wait for.

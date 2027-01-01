@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyData, type Data, type Row } from '../schema/entities';
 import { clean, crossCheck, findDuplicate, InvalidRow } from '../schema/validate';
-import { bedState, clientSummary, cyclesIn, lastTraining, sleepSummary, trainingToday, workLabel, alerts, balance, goalValue, hookResults, igSummary, mrrOn, mrrPath, reelProgress, budgets, business, dayTasks, doneDays, draftPlan, explain, facts, goalProgress, habitState, invoiceState, judgePurchase, nextOccurrence, personal, personalRecords, position, rankTasks, salesDay, sessionMinutes, protein, streak, vitamins, water, weekStreak } from '../lib/engine'; import { settings } from '../lib/engine';
-import { parseProfile, parseTrends, parseVidiq, checkProposals } from '../lib/ai';
+import { bedState, clientSummary, cyclesIn, lastTraining, sleepSummary, trainingToday, workLabel, alerts, balance, goalValue, hookResults, igSummary, mrrOn, mrrPath, reelProgress, budgets, business, dayTasks, doneDays, draftPlan, explain, goalProgress, habitState, invoiceState, judgePurchase, nextOccurrence, personal, personalRecords, position, rankTasks, salesDay, sessionMinutes, protein, streak, vitamins, water, weekStreak } from '../lib/engine'; import { settings } from '../lib/engine';
 import { addDays, addMonths, dayOf, instant, minuteOf, rs, toMin, toPaise, weekStart } from '../lib/time';
 
 const T = '2026-12-30'; // a Wednesday
@@ -101,11 +100,6 @@ test('sales targets, habits and goals read real records', () => {
   assert.equal(habitState(D, D.habits[0], T).today, false); D.journal_entries[0].body = '<p>Hi</p>'; assert.equal(habitState(D, D.habits[0], T).today, true);
   assert.equal(goalProgress(D, D.goals[0]), 0.5);
 });
-test('alerts name what is avoided; private journals never reach Claude', () => {
-  const D = make({ tasks: [{ title: 'Call Ravi', postpone_count: 3, due_date: '2026-12-20', original_due: '2026-12-10' }], journal_entries: [{ date: T, body: '<p>secret</p>', private: true }, { date: addDays(T, -1), body: '<p>open</p>' }] });
-  const a = alerts(D, T, 18 * 60); assert.ok(a.some((x) => x.title.includes('Call Ravi'))); assert.ok(a.some((x) => x.key === 'sales-today' && x.level === 'high')); assert.equal(dayTasks(D, T).overdue.length, 1);
-  const now = new Date(instant(T, '18:00')); assert.ok(!facts(D, now).includes('open\n') && !facts(D, now).includes('JOURNAL (')); const f = facts(D, now, { journal: true }); assert.ok(f.includes('open') && !f.includes('secret'));
-});
 test('validation rejects bad input and spots duplicates', () => {
   assert.throws(() => clean('tasks', {}), InvalidRow); assert.throws(() => clean('transactions', { amount: 0, date: T }), InvalidRow); assert.throws(() => clean('transactions', { amount: 10, date: '2026-02-30' }), InvalidRow); assert.throws(() => clean('leads', { name: 'x', website: 'javascript:alert(1)' }), InvalidRow);
   assert.equal(clean('leads', { name: 'x', website: 'a.com' }).website, 'https://a.com'); assert.ok(!('hack' in clean('tasks', { title: 'x', hack: 1 })));
@@ -131,18 +125,6 @@ test('linked goals add up from records', () => {
   const D = make({ goals: [{ id: 'f', title: 'F', target_value: 100000, auto: 'followers' }, { id: 'r', title: 'R', target_value: 365, auto: 'runs', start_date: '2026-12-29', target_date: '2027-12-31' }], ig_stats: [{ date: '2026-12-20', handle: 'pradhyum.dhondi', followers: 260 }, { date: T, handle: 'pradhyum.dhondi', followers: 275 }], workouts: [{ type: 'Run', date: '2026-12-01', minutes: 10 }, { type: 'Run', date: T, minutes: 10 }, { type: 'Run', date: T, minutes: 5 }, { type: 'MMA', date: T, minutes: 60 }] });
   assert.equal(goalValue(D, D.goals[0]), 275); assert.equal(goalValue(D, D.goals[1]), 1); assert.equal(igSummary(D, T).week!.by, 15); assert.ok(goalProgress(D, D.goals[0]) < 0.003);
 });
-test('reel steps, hook results and proposals', () => {
-  const D = make({ content_items: [{ id: 'c', title: 'C', stage: 'Published' }], reel_steps: [{ content_id: 'c', step: 'Write script', sort: 0, done_on: T }, { content_id: 'c', step: 'Record video', sort: 1 }], hooks: [{ text: 'x', kind: 'Story', content_id: 'c' }], content_metrics: [{ content_id: 'c', date: T, views: 900 }] });
-  assert.equal(reelProgress(D, 'c').next!.step, 'Record video'); assert.deepEqual(hookResults(D), [{ kind: 'Story', n: 1, median: 900 }]);
-  const p = checkProposals(D, { changes: [{ op: 'create', table: 'tasks', fields: { title: 'Ok', status: 'done' } }, { op: 'create', table: 'transactions', fields: { amount: 1 } }, { op: 'create', table: 'shots', fields: { content_id: 'nope', what: 'x' } }, { op: 'update', table: 'tasks', id: 'nope', fields: {} }] });
-  assert.equal(p.ok.length, 1); assert.ok(!('status' in p.ok[0].fields)); assert.equal(p.problems.length, 3);
-});
-test('trend sources are parsed without inventing numbers', () => {
-  const v = parseVidiq(`## Instagram\n\n**@itsankurkohli** — "Cheap clients, and actually work against you"\n   299.2K views (26.7x their median of 11.2K) · 13K followers · posted 2026-12-23\n   https://www.instagram.com/reel/DhTGU3RNPPM\n   **reel_concept**: Why cheap clients hurt growth.\n   **niche**: Business\n   **hook_0_3s**:\n     visual: Creator at a table.\n     text: Cheap Clients Are Expensive!\n   **format**:\n     style: Talking head mixed with b-roll\n     template: Advice with visual metaphors.\n\n**@x.y** — "no link"\n   5 views`, T);
-  assert.equal(v.length, 1); assert.deepEqual([v[0].views, v[0].outlier, v[0].creator_followers, v[0].posted_on, v[0].creator], [299200, 26.7, 13000, '2026-12-23', '@itsankurkohli']);
-  const w = parseTrends('Sure: [{"topic":"A","source_url":"https://a.com","views":"lots"},{"topic":"no source"},{"topic":"J","source_url":"javascript:1"}]', T); assert.equal(w.length, 1); assert.equal(w[0].views, null); assert.equal(w[0].evidence, 'not stated'); assert.deepEqual(parseTrends('nope', T), []);
-  assert.deepEqual(parseProfile('275 followers | 199 following | 23 posts'), { followers: 275, following: 199, posts: 23 });
-});
 
 test('sleep: past bedtime, slept already, debt and cycles', () => {
   const at = (d: string, t: string) => instant(d, t), D = make({ sleep_logs: [{ id: 'a', date: T, bed_at: at('2026-12-30', '02:00'), woke_at: at(T, '07:30') }, { id: 'b', date: '2026-12-29', bed_at: at('2026-12-28', '23:20'), woke_at: at('2026-12-29', '07:30') }] });
@@ -159,4 +141,13 @@ test('the figure lights the last training day, from choices, then exercises, the
   const D = make({ workouts: [{ id: 'a', date: '2026-12-28', type: 'Legs', minutes: 50 }, { id: 'b', date: '2026-12-29', type: 'Run', minutes: 20 }, { id: 'c', date: '2026-12-29', type: 'Push', minutes: 60 }], workout_sets: [{ id: 's', workout_id: 'c', exercise: 'Bench press' }], training_plans: [{ id: 'x', weekday: 'Wed', type: 'Pull', name: 'Pull' }, { id: 'y', weekday: 'Wed', type: 'Run', name: 'Run' }] });
   const t = lastTraining(D, T)!; assert.equal(t.date, '2026-12-29'); assert.deepEqual(t.muscles.sort(), ['arms', 'chest', 'legs']); assert.equal(t.minutes, 80); assert.equal(lastTraining(emptyData(), T), null);
   assert.deepEqual(trainingToday(D, T).rows.map((r) => r.p.type), ['Run', 'Pull']); assert.equal(trainingToday(D, '2027-01-03').rows.length, 0);
+});
+test('alerts name what is avoided', () => {
+  const D = make({ tasks: [{ title: 'Call Ravi', postpone_count: 3, due_date: '2026-12-20', original_due: '2026-12-10' }], journal_entries: [{ date: T, body: '<p>secret</p>', private: true }, { date: addDays(T, -1), body: '<p>open</p>' }] });
+  const a = alerts(D, T, 18 * 60); assert.ok(a.some((x) => x.title.includes('Call Ravi'))); assert.ok(a.some((x) => x.key === 'sales-today' && x.level === 'high')); assert.equal(dayTasks(D, T).overdue.length, 1);
+  
+});
+test('reel steps and hook results', () => {
+  const D = make({ content_items: [{ id: 'c', title: 'C', stage: 'Published' }], reel_steps: [{ content_id: 'c', step: 'Write script', sort: 0, done_on: T }, { content_id: 'c', step: 'Record video', sort: 1 }], hooks: [{ text: 'x', kind: 'Story', content_id: 'c' }], content_metrics: [{ content_id: 'c', date: T, views: 900 }] });
+  assert.equal(reelProgress(D, 'c').next!.step, 'Record video'); assert.deepEqual(hookResults(D), [{ kind: 'Story', n: 1, median: 900 }]);
 });

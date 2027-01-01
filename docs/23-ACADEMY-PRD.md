@@ -6,7 +6,7 @@ Teach communication, business, finance, psychology and maths through his own cli
 
 ## Structure
 
-5 courses, 57 lessons. 15 core lessons are written in full. The other 42 have a title and objective; Claude researches and writes each one on first opening, then it is saved.
+5 courses, 57 lessons. All are written in full, each with an exercise, a quiz and its sources.
 
 ## What counts
 
@@ -32,7 +32,7 @@ One topic, one minute. The app shows pace, fillers and sentence length. Only wor
 
 ## Daily pick
 
-One a day from a library whose pages were opened and checked, steered by what the records show. “Something else” searches the web and says that Claude found it.
+One a day from a library whose pages were opened and checked, steered by what the records show. Skip moves to the next pick.
 
 ## Data
 

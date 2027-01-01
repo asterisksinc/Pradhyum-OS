@@ -69,7 +69,7 @@ export function follow(to: string) {
 }
 export const addExpense = (preset: Record<string, unknown> = {}) => sheet('expense', preset);
 export const addTask = (preset: Record<string, unknown> = {}) => openForm({ table: 'tasks', preset, fields: ['title', 'client_id', 'company_id', 'kind', 'priority', 'due_date', 'estimate_min', 'impact'], more: ['description', 'project_id', 'goal_id', 'start_date', 'recurrence', 'tags', 'attachment'] });
-export const breakDown = (t: Row) => ask({ mode: 'breakdown', title: 'Break it down', prompt: `Break this task down: [${t.id}] ${t.title}${t.description ? `\nDetails: ${t.description}` : ''}\nEstimate: ${t.estimate_min} minutes. Postponed ${t.postpone_count} times.${live(data().subtasks).filter((s) => s.task_id === t.id).length ? '\nIt already has steps: ' + live(data().subtasks).filter((s) => s.task_id === t.id).map((s) => s.title).join('; ') : ''}` });
+export const breakDown = (t: Row) => sheet('steps', t.id);
 
 /** First-run records. Runs only when you press the button on the welcome screen. */
 export async function setup(v: Record<string, any>) {
@@ -90,7 +90,6 @@ export async function setup(v: Record<string, any>) {
   }
   if (!live(D.training_plans).length) ([['Mon', 'Push'], ['Tue', 'Cardio'], ['Wed', 'Pull'], ['Thu', 'Cardio'], ['Fri', 'Legs'], ['Sat', 'Cardio']] as const).forEach(([weekday, type]) => { add('training_plans', { name: 'Run', weekday, type: 'Run' }); add('training_plans', { name: type, weekday, type }); });
   if (!live(D.supplements).length) [{ name: 'Multivitamin', time: '09:00', with_food: 'with food' }, { name: 'Fish oil', time: '09:00', with_food: 'with food' }, { name: 'Biotin', time: '09:00', with_food: 'any time', notes: 'Tell the doctor or lab you take biotin before any blood test. It can throw off some results.' }, { name: 'Magnesium', time: '22:00', with_food: 'before bed' }].forEach((x) => add('supplements', x));
-  if (!live(D.clients).length) [['Capco Capacitors', '#6F8DF0'], ['RYVO', '#2FA865']].forEach(([name, color], sort) => add('clients', { name, color, sort, status: 'active' }));
   if (!live(D.reminders).length) ['Become the person you always wanted to be.', 'Best in business. Savage in everything you do.', 'Someone the people around you are proud of.', 'Someone people look up to, whose decisions they respect.', 'Outgrow everyone in your industry.', '1,00,000 followers in 2027. Master content.', '₹10 lakh a month, recurring. Then ₹1 crore.', 'Run. Today counts.', 'Physically, mentally and financially fit.', 'Grab more opportunities. Send the message.', 'Become addicted to growth. Become disciplined.'].forEach((text) => add('reminders', { text }));
   if (!live(D.accounts).length) { add('accounts', { name: 'Asterisks.Inc current account', ledger: 'business', opening_balance: v.biz ?? 0, opening_date: today() }); add('accounts', { name: 'Personal bank account', opening_balance: v.me ?? 0, opening_date: today() }); add('accounts', { name: 'Cash', kind: 'cash', opening_balance: 0, opening_date: today() }); }
   if (v.budget && !live(D.budgets).length) add('budgets', { amount: v.budget });

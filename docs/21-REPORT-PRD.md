@@ -46,7 +46,7 @@ Examples: spent over the limit, impulse buying, avoided sales, uncollected money
 1. The 1st: yesterday’s month closes. Its figures are frozen in `reports`, once.
 2. The alert says the report is ready.
 3. He reads the verdict, the mistakes, the money, the body, then the three things to fix.
-4. Claude can explain it. The figures are fixed; Claude may not recompute them.
+4. Ask can repeat it in words. The figures are fixed.
 
 Freezing matters: later edits to old records cannot quietly rewrite what a month looked like.
 
@@ -57,7 +57,7 @@ Freezing matters: later edits to old records cannot quietly rewrite what a month
 | Calculation | `lib/report.ts`: `monthReport`, `scoreHistory`, `reportText`, `freezable` |
 | Read | `GET /api/report?month=2027-01`, add `&format=md` for text. Signed-in owner only |
 | Freeze on the website | `GET /api/cron/report`, 07:00 India time on the 1st, with a secret |
-| Freeze on the Claude page | When the app opens after month end |
+| Freeze on the page version | When the app opens after month end |
 
 ## Maintenance
 

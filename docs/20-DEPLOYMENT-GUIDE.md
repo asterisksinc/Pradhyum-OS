@@ -5,10 +5,10 @@ About 15 minutes. You type the secrets yourself; nobody else needs them.
 1. On GitHub, create an empty **private** repository called `pradhyumn-os` and upload this folder.
 2. On vercel.com choose Add New, Project, and import it. Do not deploy yet.
 3. In the project open Storage, create a Postgres (Neon) database and connect it. This fills in `DATABASE_URL`.
-4. In Settings, Environment Variables, add `CRON_SECRET`, a long random text, and `ANTHROPIC_API_KEY` if you want Claude there.
+4. In Settings, Environment Variables, add `CRON_SECRET`, a long random text.
 5. Deploy. The build creates the tables.
 6. Open the address, and choose a password of at least 10 characters within three hours of deploying. After that, setup closes until the next deploy.
-7. In the Claude version open Settings and export everything. In the new one, import that file.
+7. In the earlier version open Settings and export everything. In the new one, import that file.
 
 ## The address
 

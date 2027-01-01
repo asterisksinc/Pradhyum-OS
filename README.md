@@ -1,11 +1,11 @@
 # Pradhyumn OS
 
-Private life and business operating system. One interface that runs as a private Claude page or as your own Next.js website with Postgres.
+Private life and business operating system. A Next.js website with Postgres. No AI service is used.
 
 ```bash
 npm install
 npm test               # rules
-npm run artifact       # builds the Claude page into artifact/
+npm run artifact       # builds the page version for the browser tests into artifact/
 cp .env.example .env.local   # then fill it in
 npm run build && npm start   # website, needs DATABASE_URL
 ```

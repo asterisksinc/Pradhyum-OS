@@ -6,10 +6,10 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 - Days are plain dates in India time.
 - Records are hidden, not erased, so a delete can be undone.
 - Postgres enforces links, allowed values, one open work session, and separate ledgers.
-- Financial changes and everything Claude changes go to `audit_log`.
+- Financial changes and deletions go to `audit_log`.
 
 <!-- data: all -->
-70 tables.
+72 tables.
 
 | Table | Holds | Fields |
 | --- | --- | --- |
@@ -67,6 +67,8 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | activities | Activity | 9 |
 | ai_threads | Conversation | 1 |
 | ai_messages | Message | 3 |
+| memories | Stored fact | 4 |
+| questions | Question without an answer | 4 |
 | reviews | Review | 3 |
 | reports | Saved report | 6 |
 | balance_checks | Bank check | 4 |

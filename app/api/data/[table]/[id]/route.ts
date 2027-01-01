@@ -1,2 +1,2 @@
 import { body, guard, HttpError, route } from '../../../../../server/auth'; import { save } from '../../../../../server/repo';
-export const PUT = route(async (req, { params }) => { await guard(req); const { table, id } = await params, b = await body(req); if (b?.row?.id !== id) throw new HttpError(400, 'The record id does not match.'); await save(table, b.row, b.actor === 'claude' ? 'claude' : 'you'); return Response.json({ ok: true }); });
+export const PUT = route(async (req, { params }) => { await guard(req); const { table, id } = await params, b = await body(req); if (b?.row?.id !== id) throw new HttpError(400, 'The record id does not match.'); await save(table, b.row); return Response.json({ ok: true }); });

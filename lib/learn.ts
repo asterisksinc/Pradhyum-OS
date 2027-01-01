@@ -6,18 +6,8 @@ import { addDays, diffDays, weekday, weekStart } from './time';
 
 export const PASS = 67, TEST_PASS = 80, EXERCISE_MIN = 40, REVIEW_AFTER = 7;
 export type FullLesson = (typeof ALL)[number];
-/** The lesson with its text: written in the app, or saved after Claude wrote it. */
-export function lessonOf(D: Data, id: string): (FullLesson & { generated: boolean }) | null {
-  const l = ALL.find((x) => x.id === id); if (!l) return null; if (l.body) return { ...l, generated: false };
-  const w = live(D.lessons).filter((x) => x.lesson === id).sort((a, b) => ((a.created_at ?? '') < (b.created_at ?? '') ? 1 : -1))[0]; if (!w) return { ...l, generated: false };
-  try { return { ...l, ...checkLesson(JSON.parse(w.content)), generated: true }; } catch { return { ...l, generated: false }; }
-}
-/** Text from a web-backed answer is checked before it is saved or shown. Links must be https. */
-export function checkLesson(x: any): Pick<Lesson, 'body' | 'ex' | 'quiz' | 'src'> {
-  const s = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : ''), quiz: Quiz[] = (Array.isArray(x?.quiz) ? x.quiz : []).map((q: any) => ({ q: s(q?.q, 300), o: (Array.isArray(q?.o) ? q.o : []).map((o: unknown) => s(o, 200)).filter(Boolean).slice(0, 4), a: Number(q?.a), why: s(q?.why, 300) })).filter((q: Quiz) => q.q && q.o.length >= 2 && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length).slice(0, 5);
-  const src = (Array.isArray(x?.src) ? x.src : []).map((r: any) => ({ t: s(r?.t, 200), u: /^https:\/\/[^\s"'<>]+$/.test(r?.u ?? '') ? r.u : undefined, k: ['Peer-reviewed', 'University', 'Practitioner', 'Official', 'Classic'].includes(r?.k) ? r.k : 'Practitioner' })).filter((r: any) => r.t).slice(0, 5);
-  const out = { body: s(x?.body, 6000), ex: s(x?.ex, 800), quiz, src }; if (out.body.length < 200 || !out.ex || quiz.length < 2) throw new Error('That lesson came back incomplete. Try again.'); return out;
-}
+/** The lesson with its text. */
+export const lessonOf = (_D: Data, id: string): FullLesson | null => ALL.find((x) => x.id === id) ?? null;
 export const progressOf = (D: Data, id: string): Row | undefined => live(D.learning).find((x) => x.lesson === id);
 export const isDone = (D: Data, id: string) => !!progressOf(D, id)?.done_on;
 /** A video lesson has no quiz: what counts is the practice you did and wrote up. */
