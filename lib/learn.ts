@@ -20,11 +20,12 @@ export function checkLesson(x: any): Pick<Lesson, 'body' | 'ex' | 'quiz' | 'src'
 }
 export const progressOf = (D: Data, id: string): Row | undefined => live(D.learning).find((x) => x.lesson === id);
 export const isDone = (D: Data, id: string) => !!progressOf(D, id)?.done_on;
-export const canFinish = (r: { score?: number | null; answer?: string | null } | undefined) => (r?.score ?? 0) >= PASS && (r?.answer ?? '').trim().length >= EXERCISE_MIN;
+/** A video lesson has no quiz: what counts is the practice you did and wrote up. */
+export const canFinish = (r: { score?: number | null; answer?: string | null } | undefined, video = false) => (video || (r?.score ?? 0) >= PASS) && (r?.answer ?? '').trim().length >= EXERCISE_MIN;
 
 export function trackState(D: Data, id: string) {
-  const t = TRACKS.find((x) => x.id === id)!, ls = t.modules.flatMap((m) => m.lessons), done = ls.filter((l) => isDone(D, l.id)), test = progressOf(D, 'test:' + id), all = done.length === ls.length, score = test?.score ?? null;
-  return { t, total: ls.length, done: done.length, all, score, complete: all && (score ?? 0) >= TEST_PASS, next: ls.find((l) => !isDone(D, l.id)) ?? null };
+  const t = TRACKS.find((x) => x.id === id)!, ls = t.modules.flatMap((m) => m.lessons), done = ls.filter((l) => isDone(D, l.id)), test = progressOf(D, 'test:' + id), all = done.length === ls.length, score = test?.score ?? null, practice = ls.every((l) => l.video);
+  return { practice, t, total: ls.length, done: done.length, all, score, complete: all && (practice || (score ?? 0) >= TEST_PASS), next: ls.find((l) => !isDone(D, l.id)) ?? null };
 }
 /** Ten questions drawn evenly across the lessons of a track. The same attempt number always gives the same test. */
 export function trackTest(D: Data, id: string, attempt = 0, n = 10): Quiz[] {

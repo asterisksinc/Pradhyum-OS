@@ -12,6 +12,7 @@ import { dailyPick, learnToday, lessonOf, nextLesson } from '../../lib/learn';
 import { owedAll } from '../../lib/business';
 import { WorkOn } from './clients';
 import { NightPanel, useNight } from './sleep';
+import { CarryStrip } from './expenses';
 import { FuelStrip } from './nutrition';
 
 export const KIND: Record<string, string> = { delivery: 'var(--accent)', sales: 'var(--violet)', creative: 'var(--yellow)', admin: 'var(--ink3)', learning: 'var(--blue)', other: 'var(--ink3)', task: 'var(--accent)', fitness: 'var(--red)', growth: 'var(--blue)', meeting: 'var(--green)', 'sales call': 'var(--violet)', personal: 'var(--blue)', event: 'var(--green)', break: 'var(--line2)' };
@@ -61,7 +62,7 @@ export default function Now() {
       {plan.any && <div className="row wrap" style={{ justifyContent: 'center', gap: 8, marginTop: 10 }}><span className="sub">{plan.rows.length ? 'Train today' : 'Rest day. Recover properly.'}</span>{plan.rows.map(({ p, done }) => <button key={p.id} type="button" className="pill" aria-pressed={done} onClick={() => (done ? go('fitness') : logTraining(p.type))}>{done && <Check size={14} aria-hidden />}<span>{p.type}</span></button>)}</div>}
       {tr && tr.muscles.length > 0 && <p className="sub" style={{ marginTop: 8, textAlign: 'center' }}>Lit: {tr.muscles.join(', ')}{tr.usual ? '. Usual for this kind of session; change it in the workout.' : ''}</p>}
       {tr && !tr.muscles.length && <p className="sub" style={{ marginTop: 8, textAlign: 'center' }}><button type="button" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }} onClick={() => go('fitness')}>Add the muscles you worked</button> to light them up.</p>}</section>
-    <div className="stack">{night.show ? <NightPanel /> : <NowPanel D={D} today={today} now={now} />}<WorkOn />
+    <div className="stack">{night.show ? <NightPanel /> : <NowPanel D={D} today={today} now={now} />}<WorkOn /><CarryStrip />
       <div className="tiles">
         <button type="button" className={`tile ${d.total && d.done.length === d.total ? 'good' : d.overdue.length ? 'bad' : ''}`} onClick={() => go('tasks')}><TileHead>Tasks today</TileHead><span className="v">{d.done.length}<small>of {d.total} done</small></span><span className="viz"><Bar v={d.total ? d.done.length / d.total : 0} label="Tasks done" /></span><span className="f"><span>{d.overdue.length} overdue</span><span>{d.high} top priority</span></span></button>
         <button type="button" className="tile" onClick={() => go('time')}><TileHead>Hours</TileHead><span className="v">{hrs(sc.minutes)}<small>h today</small></span><span className="viz"><Dots axis={false} h={48} rows={6} label="Hours this week" fmt={(n) => `${n} h`} data={week.map((x) => ({ label: WD[weekday(x)], value: Math.round((mins.get(x) ?? 0) / 6) / 10, color: x === today ? 'var(--accent)' : 'var(--ink)' }))} max={S.target_min / 60} /></span><span className="f"><span>{hrs(week.reduce((n, x) => n + (mins.get(x) ?? 0), 0))} h this week</span><span>{work.current}-day streak</span></span></button>
