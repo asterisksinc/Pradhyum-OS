@@ -21,3 +21,9 @@ The Vercel project is called `pradhyum-os`. `pradhyum.vercel.app` belongs to ano
 ## Going back
 
 Vercel keeps earlier deployments; choose one and promote it. Export before importing anything large.
+
+## Email from Gmail
+
+1. In the Google account turn on 2-Step Verification, then create an app password at https://myaccount.google.com/apppasswords.
+2. In Vercel, Settings, Environment Variables, add `GMAIL_USER` (the address) and `GMAIL_APP_PASSWORD` (the 16 letters). Production only.
+3. Redeploy. Messages then shows the address it sends from.

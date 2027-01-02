@@ -64,6 +64,8 @@ export const erase = (table: string, id: string) => setDeleted(table, id, new Da
 export const run = (p: Promise<unknown>) => p.catch(fail);
 export async function setSetting(key: string, value: unknown) { const r = live(S.data.settings).find((x) => x.key === key), v = JSON.stringify(value); return r ? update('settings', r.id, { value: v }) : create('settings', { key, value: v }); }
 export const today = () => dayOf();
+/** Waits until every change you made has reached the server. */
+export const settled = () => Promise.allSettled([...inflight.values()]);
 
 /* ---------- tiny UI state shared across screens ---------- */
 type UI = { form: null | FormReq; ask: null | AskReq; palette: boolean; menu: null | MenuReq; sheet: null | { name: string; arg?: any }; clock: number };

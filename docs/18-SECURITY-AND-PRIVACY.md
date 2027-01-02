@@ -28,3 +28,9 @@ Only the owner can read or write the data. Storage and voice run through claude.
 ## Not covered
 
 No second factor yet. Anyone holding his unlocked phone can open the app.
+
+## The one public page
+
+`/sign/<token>` is open on purpose, so a client can sign without an account. The token has 256 random bits and only its fingerprint is stored. It shows its own documents and nothing else, ends after the chosen days, and stops when a document is withdrawn or sent again. Visits and attempts are limited. The version that was sent is frozen with a SHA-256 fingerprint, checked before signing. Only the server can mark a document as sent, opened or signed, and a signed one cannot be changed.
+
+The Gmail address and app password are environment variables. They are never sent to the browser or written to a log.

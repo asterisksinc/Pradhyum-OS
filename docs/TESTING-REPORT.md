@@ -18,3 +18,14 @@ Run on 31 December 2026.
 - The website on Vercel. It has only run locally.
 - A report with several real months behind it.
 - The daily reel research. Its first run is on 1 January 2027.
+
+## Documents, signing and messages, 2 January 2027
+
+| Suite | Result |
+| --- | --- |
+| Rules, `npm test` | 111 of 111 passed |
+| Server on a fresh database, `tests/server.mjs` | 15 of 15 passed |
+| Sending, signing and email, `tests/signing.mjs`, with a local test mail server | 16 of 16 passed |
+| Whole path in a browser, desktop and phone, `tests/docs-browser.mjs` | Passed, no console errors |
+
+Not tested: sending through the real Gmail account, which needs his app password.

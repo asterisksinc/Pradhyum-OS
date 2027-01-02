@@ -1,0 +1,22 @@
+/** Reads client and deal details copied or exported from DataCircles (or any CRM): a CSV or spreadsheet block, or plain "Label: value" lines. Nothing is guessed: a field is filled only when its label or shape is clear. */
+export interface Found { name?: string; company?: string; email?: string; phone?: string; address?: string; project?: string; amount?: number }
+const KEYS: [keyof Found, RegExp][] = [
+  ['email', /^(e-?mail|email ?(id|address)|primary email|contact email)$/], ['phone', /^(phone|mobile|contact( ?(no|number))?|phone ?(no|number)|mobile ?(no|number)|whats ?app( number)?|telephone)$/],
+  ['company', /^(company|company name|organi[sz]ation|business( name)?|account( name)?|firm|billing name)$/], ['name', /^(name|full name|client|client name|customer|customer name|contact ?(name|person)|contact|person|lead( name)?|prepared for)$/],
+  ['address', /^(address|billing address|full address|location|registered address|street( address)?|address line ?1)$/], ['project', /^(project|project name|deal|deal name|deal title|title|opportunity|subject)$/], ['amount', /^(amount|value|deal value|deal amount|total|grand total|price|project value|contract value|quotation (amount|total))$/],
+];
+const key = (s: string) => { const k = s.toLowerCase().replace(/[*_():₹.]/g, ' ').replace(/\b(inr|rs)\b/g, ' ').replace(/\s+/g, ' ').trim(); return KEYS.find(([, r]) => r.test(k))?.[0]; };
+const MAIL = /[^\s@<>,;:()"']+@[^\s@<>,;:()"']+\.[a-z]{2,}/i, PHONE = /(?:\+|\b)\d[\d\s()-]{8,16}\d\b/;
+/** Rupees to paise. Understands 2,25,000, ₹75000.50, 2.5 lakh and 1 crore. */
+export function amountOf(s: string): number | undefined { const m = /(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|l\b|crores?|cr\b|k\b)?/i.exec(s.replace(/\u00a0/g, ' ')); if (!m) return; const n = Number(m[1].replace(/,/g, '')), u = (m[2] ?? '').toLowerCase(), k = /^(la|l$)/.test(u) ? 1e5 : /^cr/.test(u) ? 1e7 : u === 'k' ? 1e3 : 1, v = Math.round(n * k * 100); return v > 0 && v < 9e12 ? v : undefined; }
+const put = (o: Found, k: keyof Found, raw: string) => { const v = raw.trim().replace(/^["']|["']$/g, '').trim(); if (!v || /^(-|n\/?a|null|none)$/i.test(v) || o[k] !== undefined) return; if (k === 'amount') { const a = amountOf(v); if (a) o.amount = a; } else if (k === 'email') { const m = MAIL.exec(v); if (m) o.email = m[0]; } else if (k === 'phone') { if (v.replace(/\D/g, '').length >= 8) o.phone = v; } else o[k] = v; };
+/** One row of a CSV, with quotes, or of a copied spreadsheet, with tabs. */
+export function rowsOf(text: string): string[][] { const t = text.replace(/\r\n?/g, '\n'), first = t.split('\n')[0], sep = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',', out: string[][] = [[]]; let cell = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; } else if (c === '"' && !cell.trim()) { q = true; cell = ''; } else if (c === sep) { out.at(-1)!.push(cell); cell = ''; } else if (c === '\n') { out.at(-1)!.push(cell); cell = ''; out.push([]); } else cell += c; } out.at(-1)!.push(cell); return out.filter((r) => r.some((c) => c.trim())); }
+export function readCrm(text: string): Found[] {
+  const t = text.replace(/^\ufeff/, '').trim(); if (!t) return []; const R = rowsOf(t), H = R[0]?.map(key) ?? [];
+  if (R.length > 1 && H.filter(Boolean).length >= 2) return R.slice(1, 501).map((r) => { const o: Found = {}; H.forEach((k, i) => { if (k) put(o, k, r[i] ?? ''); }); return o; }).filter((o) => o.name || o.company || o.email);
+  const o: Found = {}, L = t.split(/\r?\n/).map((x) => x.trim()); let last: keyof Found | undefined;
+  for (let i = 0; i < L.length; i++) { const l = L[i]; if (!l) { last = undefined; continue; } const m = /^([^:\t]{2,32})\s*[:\t]\s*(.*)$/.exec(l), k = m ? key(m[1]) : key(l); if (k) { if (m && m[2]) put(o, k, m[2]); else if (L[i + 1] && !key(L[i + 1])) put(o, k, L[++i]); last = k; continue; } if (!m && last === 'address' && o.address && !MAIL.test(l) && !PHONE.test(l)) { o.address += ', ' + l; continue; } last = undefined; }
+  if (!o.email) { const m = MAIL.exec(t); if (m) o.email = m[0]; } if (!o.phone) { const m = PHONE.exec(t.replace(MAIL, ' ').split('\n').filter((l) => !/₹|amount|value|total|gst|invoice|date/i.test(l)).join('\n')); if (m && m[0].replace(/\D/g, '').length <= 13) o.phone = m[0].trim(); }
+  return Object.keys(o).length ? [o] : [];
+}

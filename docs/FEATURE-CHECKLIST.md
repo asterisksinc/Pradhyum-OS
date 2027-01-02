@@ -19,3 +19,8 @@
 | Own website and database | Built and tested locally; waits for his GitHub, Vercel database and secrets |
 | Instagram private insights | Waits for him to connect Instagram in vidIQ |
 | Bank connection, phone notifications | Not built |
+| Documents: Proposal, Contract, NDA, MoU, AMC; live preview; PDF | Working |
+| Signing link, signing record, signed copies | Working. Emailing the copies waits for the Gmail app password |
+| Client messages: 81 situations as email and WhatsApp | Working. Sending email from the portal waits for the Gmail app password |
+| Hook patterns and content playbook | Working |
+| DataCircles | Paste or CSV. No live link: no connection details were available |

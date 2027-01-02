@@ -13,6 +13,8 @@ export interface Backend {
   upload(blob: Blob): Promise<string>;
   fileUrl(id: string): string;
   download(name: string, text: string, type: string): Promise<void>;
+  /** Loads everything again after the server changed something itself. */
+  refresh?(): Promise<void>;
   signOut?(): Promise<void>;
 }
 /** Shrinks photos before storing them. */

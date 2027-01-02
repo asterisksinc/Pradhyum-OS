@@ -26,7 +26,7 @@ export const WORK_KIND = ['delivery', 'sales', 'creative', 'admin', 'learning', 
 export const LEAD_STAGES = ['New lead', 'Research', 'Contacted', 'Responded', 'Discovery call', 'Qualified', 'Proposal sent', 'Negotiation', 'Won', 'Lost'] as const;
 export const CONTENT_STAGES = ['Idea', 'Research', 'Brainstorm', 'Outline', 'Script', 'Production', 'Editing', 'Review', 'Scheduled', 'Published'] as const;
 export const REEL_STEPS = ['Write script', 'Record video', 'Record voice-over', 'Shoot B-roll', 'Edit reel', 'Editing done', 'Post reel'] as const;
-export const HOOK_TYPES = ['Mistake', 'Contrarian', 'Story', 'Number', 'Question', 'How-to', 'Before and after', 'Challenge', 'Confession'] as const;
+export const HOOK_TYPES = ['Mistake', 'Contrarian', 'Story', 'Number', 'Question', 'How-to', 'Before and after', 'Challenge', 'Confession', 'Relatable truth', 'POV', 'Proof', 'Warning'] as const;
 export const SALES_KINDS = ['Prospect researched', 'Outreach sent', 'Email sent', 'Follow-up', 'Call booked', 'Call held', 'Proposal sent'] as const;
 export const GOAL_CATS = ['Business', 'Financial', 'Fitness', 'Health & discipline', 'Personal development', 'Reading', 'Content', 'Lifestyle', 'Skills'] as const;
 export const GOAL_AUTO = ['by hand', 'followers', 'runs', 'training sessions', 'posts published', 'books finished', 'outreach sent', 'days planned', 'days journalled', 'clients won', 'net worth', 'monthly recurring revenue'] as const;
@@ -43,12 +43,15 @@ export const SLEEP_QUALITY = ['not rated', 'bad', 'okay', 'good', 'great'] as co
 export const REMINDER_KIND = ['where I want to be', 'why I started'] as const;
 export const VERDICTS = ['Buy', 'Buy later', 'Find a cheaper option', 'Do not buy'] as const;
 
+export const DOC_KINDS = ['Proposal', 'Contract', 'NDA', 'MoU', 'AMC'] as const;
+export const DOC_STATUS = ['draft', 'sent', 'viewed', 'signed', 'cancelled'] as const;
+
 export const ENTITIES: Record<string, Entity> = {
   companies: { label: 'Company or area', title: 'name', fields: {
     name: text('Name', { req: true }), kind: en('Kind', ['company', 'area']), color: text('Colour', { def: '#F26B1D' }),
     sort: int('Order', { def: 0 }), archived: bool('Archived', { def: false }) } },
   clients: { label: 'Client', title: 'name', fields: {
-    name: text('Client', { req: true }), status: en('Status', CLIENT_STATUS, { idx: true }), service: text('What we do for them'), contact: text('Contact person'), phone: text('Phone'), email: text('Email'),
+    name: text('Client', { req: true }), status: en('Status', CLIENT_STATUS, { idx: true }), service: text('What we do for them'), contact: text('Contact person'), phone: text('Phone'), email: text('Email'), company: text('Registered company name'), address: long('Address for documents'),
     color: text('Colour', { def: '#6F8DF0' }), since: date('Working with them since'), ended_on: date('Stopped on'), notes: long('Notes'), sort: int('Order', { def: 0 }) } },
   projects: { label: 'Project', title: 'name', fields: {
     name: text('Project name', { req: true }), client_id: ref('Client', 'clients'), company_id: ref('Company', 'companies'),
@@ -201,6 +204,11 @@ export const ENTITIES: Record<string, Entity> = {
   dismissals: { label: 'Dismissed alert', title: 'key', fields: { key: text('Alert', { req: true }), until: date('Until', { req: true }) } },
   reminders: { label: 'Reminder', title: 'text', fields: {
     text: text('Say it to yourself', { req: true }), kind: en('About', REMINDER_KIND), active: bool('Show it', { def: true }) } },
+  documents: { label: 'Document', title: 'client_name', fields: {
+    kind: en('Document', DOC_KINDS, { idx: true }), status: en('Status', DOC_STATUS, { idx: true }), client_id: ref('Client', 'clients'), lead_id: ref('Lead', 'leads'), project_id: ref('Project', 'projects'), client_name: text('Client name'), client_company: text('Company'), client_email: text('Email'), client_phone: text('Phone'), client_address: long('Address'),
+    date: date('Date', { req: true }), valid_until: date('Open until'), data: long('Details'), sent_at: ts('Sent'), viewed_at: ts('Opened'), signed_at: ts('Signed'), signer_name: text('Signed by'), emailed_at: ts('Signed copy emailed') }, audit: true },
+  messages: { label: 'Message', title: 'subject', fields: {
+    client_id: ref('Client', 'clients'), lead_id: ref('Lead', 'leads'), project_id: ref('Project', 'projects'), scenario: text('Kind'), channel: en('Sent by', ['email', 'whatsapp', 'call', 'other']), status: en('Status', ['opened', 'sent', 'failed']), to_addr: text('To'), subject: text('Subject'), body: long('Message'), files: text('Attachments') } },
   settings: { label: 'Setting', title: 'key', fields: { key: text('Key', { req: true }), value: long('Value') } },
   audit_log: { label: 'Audit entry', title: 'action', fields: {
     actor: en('By', ['you', 'claude', 'system']), action: en('Action', ['create', 'update', 'delete', 'restore', 'import']), tbl: text('Table', { req: true }), row_id: text('Record'), before: long('Before'), after: long('After') } },

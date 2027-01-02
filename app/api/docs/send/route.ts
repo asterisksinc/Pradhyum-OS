@@ -1,0 +1,2 @@
+import { body, guard, limit, route } from '../../../../server/auth'; import { sendForSigning } from '../../../../server/docs';
+export const POST = route(async (req) => { await guard(req); await limit('sign-links', 100, 86400); const b = await body(req), r = await sendForSigning(b.ids, b.days, b.sure === true); return Response.json({ url: `${process.env.APP_URL ?? req.headers.get('origin')}/sign/${r.token}`, expires: r.expires }); });

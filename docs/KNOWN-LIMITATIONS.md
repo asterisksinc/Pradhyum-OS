@@ -18,3 +18,11 @@
 - Vitamin tablets, minerals in protein powder, fortified foods, salt (sodium) and vitamin D are not counted.
 - Daily amounts are ICMR-NIN 2020 for an adult man with moderate activity.
 - Ask understands the subjects and wordings it was built for. It cannot hold a conversation, write for you, or read the web. A question it does not understand is listed under Memory so it can be taught.
+
+## Documents, signing and messages
+- The Proposal and AMC wording was written for this portal. The Contract, NDA and MoU wording is his own, with typing mistakes and one client's details removed. A lawyer should read all five.
+- A drawn or typed signature on a link shows who agreed and when. It is not an Aadhaar eSign or a digital signature certificate, so it does not carry the same automatic legal presumption in India, and stamp duty is not handled.
+- Whoever holds a signing link can open and sign its documents. The signed copy always goes to the address the document was made for.
+- Attachments can be 3 MB in total. WhatsApp cannot receive files from here; it opens with the text ready.
+- A personal Gmail sends about 500 emails a day.
+- The export holds the document details, not the signed PDFs. Download those from Documents.

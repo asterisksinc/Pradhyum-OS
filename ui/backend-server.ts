@@ -1,6 +1,6 @@
 import { BackendError, type Backend } from './backend';
 
-async function call(url: string, init?: RequestInit) {
+export async function call(url: string, init?: RequestInit) {
   let r: Response;
   try { r = await fetch(url, { credentials: 'same-origin', ...init, headers: { ...(init?.body && typeof init.body === 'string' ? { 'content-type': 'application/json' } : {}), ...init?.headers } }); } catch { throw new BackendError('No connection. Your change was not saved.', 'offline'); }
   if (r.status === 401) { location.href = '/login'; throw new BackendError('Please sign in again.', 'auth'); }
@@ -22,5 +22,6 @@ export const serverBackend: Backend = {
   async upload(blob) { return (await (await call('/api/files', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).json()).id; },
   fileUrl: (id) => `/api/files/${id}`,
   async download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); },
+  async refresh() { changed?.(await (await call('/api/data')).json()); },
   async signOut() { await call('/api/auth/logout', { method: 'POST' }); location.href = '/login'; },
 };

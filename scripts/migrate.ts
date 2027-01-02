@@ -20,9 +20,14 @@ export function sql() {
     `CREATE TABLE IF NOT EXISTS owner (id boolean PRIMARY KEY DEFAULT true CHECK (id), password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`,
     `CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, agent text);`,
     `CREATE TABLE IF NOT EXISTS rate_limits (bucket text PRIMARY KEY, hits integer NOT NULL, reset_at timestamptz NOT NULL);`,
-    `CREATE TABLE IF NOT EXISTS files (id uuid PRIMARY KEY, mime text NOT NULL, bytes bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`);
+    `CREATE TABLE IF NOT EXISTS files (id uuid PRIMARY KEY, mime text NOT NULL, bytes bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`,
+    // The exact version that was sent, its fingerprint, and the signed result. Never part of the normal data API.
+    `CREATE TABLE IF NOT EXISTS doc_versions (document_id uuid PRIMARY KEY REFERENCES documents(id), title text NOT NULL, sheets jsonb NOT NULL, reading jsonb NOT NULL, pdf bytea NOT NULL, sha256 text NOT NULL, company_signature bytea NOT NULL, company_date date NOT NULL, signed_pdf bytea, signed_sha256 text, created_at timestamptz NOT NULL DEFAULT now());`,
+    `CREATE TABLE IF NOT EXISTS sign_links (token_hash text PRIMARY KEY, document_ids uuid[] NOT NULL, expires_at timestamptz NOT NULL, revoked boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());`,
+    `CREATE TABLE IF NOT EXISTS sign_events (id bigserial PRIMARY KEY, document_id uuid NOT NULL, at timestamptz NOT NULL DEFAULT now(), what text NOT NULL, name text, ip text, agent text);`,
+    `CREATE INDEX IF NOT EXISTS sign_events_ix ON sign_events (document_id);`);
   // No policies are defined, so any role other than the owner (for example Supabase's public API roles) sees nothing.
-  for (const t of [...Object.keys(ENTITIES), 'owner', 'sessions', 'rate_limits', 'files']) L.push(`ALTER TABLE "${t}" ENABLE ROW LEVEL SECURITY;`);
+  for (const t of [...Object.keys(ENTITIES), 'owner', 'sessions', 'rate_limits', 'files', 'doc_versions', 'sign_links', 'sign_events']) L.push(`ALTER TABLE "${t}" ENABLE ROW LEVEL SECURITY;`);
   return L.join('\n');
 }
 async function main() {
