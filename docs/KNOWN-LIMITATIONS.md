@@ -26,3 +26,4 @@
 - Attachments can be 3 MB in total. WhatsApp cannot receive files from here; it opens with the text ready.
 - A personal Gmail sends about 500 emails a day.
 - The export holds the document details, not the signed PDFs. Download those from Documents.
+- The DataCircles copy is as old as its last update: once a day, when you open the portal after 12 hours, or when you press Update now. Changes made here do not go back to DataCircles.

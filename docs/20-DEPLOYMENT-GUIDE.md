@@ -22,6 +22,14 @@ The Vercel project is called `pradhyum-os`. `pradhyum.vercel.app` belongs to ano
 
 Vercel keeps earlier deployments; choose one and promote it. Export before importing anything large.
 
+## DataCircles, every morning
+
+1. In DataCircles: Settings, Integrations, API keys. Make one called Pradhyumn OS, **Read only**, valid for a year.
+2. In Vercel, Settings, Environment Variables, Production: add `DATACIRCLES_API_KEY` (that key) and `CRON_SECRET` (any long random text).
+3. Redeploy, open DataCircles in the portal and press Update now.
+
+Vercel then calls `/api/cron/datacircles` every morning, between about 06:30 and 07:30 India time. Opening the portal also refreshes the copy when it is more than 12 hours old. A failed or missed update shows on the Command Centre.
+
 ## Email from Gmail
 
 1. In the Google account turn on 2-Step Verification, then create an app password at https://myaccount.google.com/apppasswords.

@@ -29,3 +29,5 @@ Run on 31 December 2026.
 | Whole path in a browser, desktop and phone, `tests/docs-browser.mjs` | Passed, no console errors |
 
 Not tested: sending through the real Gmail account, which needs his app password.
+
+DataCircles: 9 server checks and a browser walk, against a stand-in with invented records (137 deals over three pages, a refused key, moved and removed deals). Not tested yet: the real DataCircles API with his key.

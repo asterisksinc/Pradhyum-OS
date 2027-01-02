@@ -21,6 +21,7 @@
 | Bank connection, phone notifications | Not built |
 | Documents: Proposal, Contract, NDA, MoU, AMC; live preview; PDF | Working |
 | Signing link, signing record, signed copies | Working. Emailing the copies waits for the Gmail app password |
+| DataCircles: daily copy of companies, contacts, deals and invoices | Built and tested against a stand-in. Waits for the API key |
 | Client messages: 81 situations as email and WhatsApp | Working. Sending email from the portal waits for the Gmail app password |
 | Hook patterns and content playbook | Working |
 | DataCircles | Paste or CSV. No live link: no connection details were available |

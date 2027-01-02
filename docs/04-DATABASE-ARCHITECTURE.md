@@ -9,12 +9,12 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 - Financial changes and deletions go to `audit_log`.
 
 <!-- data: all -->
-72 tables.
+79 tables.
 
 | Table | Holds | Fields |
 | --- | --- | --- |
 | companies | Company or area | 5 |
-| clients | Client | 11 |
+| clients | Client | 13 |
 | projects | Project | 16 |
 | stages | Payment stage | 7 |
 | goals | Goal | 14 |
@@ -54,7 +54,7 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | content_metrics | Post results | 11 |
 | boards | Board | 2 |
 | board_objects | Board object | 12 |
-| leads | Lead | 19 |
+| leads | Lead | 20 |
 | sales_activities | Sales activity | 5 |
 | accounts | Account | 5 |
 | categories | Category | 5 |
@@ -83,6 +83,13 @@ Defined once in `schema/entities.ts`. `npm run db:sql` writes `db/schema.sql`.
 | commitments | Promise | 4 |
 | dismissals | Dismissed alert | 2 |
 | reminders | Reminder | 3 |
+| documents | Document | 18 |
+| messages | Message | 10 |
+| dc_companies | DataCircles company | 11 |
+| dc_contacts | DataCircles contact | 7 |
+| dc_deals | DataCircles deal | 9 |
+| dc_invoices | DataCircles invoice | 9 |
+| dc_runs | DataCircles update | 7 |
 | settings | Setting | 2 |
 | audit_log | Audit entry | 6 |
 <!-- /data -->

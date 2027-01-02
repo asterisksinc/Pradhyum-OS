@@ -34,3 +34,7 @@ No second factor yet. Anyone holding his unlocked phone can open the app.
 `/sign/<token>` is open on purpose, so a client can sign without an account. The token has 256 random bits and only its fingerprint is stored. It shows its own documents and nothing else, ends after the chosen days, and stops when a document is withdrawn or sent again. Visits and attempts are limited. The version that was sent is frozen with a SHA-256 fingerprint, checked before signing. Only the server can mark a document as sent, opened or signed, and a signed one cannot be changed.
 
 The Gmail address and app password are environment variables. They are never sent to the browser or written to a log.
+
+## DataCircles
+
+The portal only reads DataCircles. The key lives in the server's environment, is never sent to the browser or written to a log, and should be a read-only key. The copy sits in its own tables (`dc_*`) that no form or import can change. It reaches your own clients and leads only when you press a button, and only fills in what is empty.

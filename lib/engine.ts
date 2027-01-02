@@ -1,4 +1,5 @@
 import { STEPS } from '../schema/entities';
+import { dcHealth } from './datacircles';
 import { intake, NUTRIENTS, show } from './nutrients';
 /**
  * Every number in the app comes from this file. Pure functions over stored records:
@@ -18,6 +19,7 @@ export const DEFAULTS = {
   sales_targets: { 'Prospect researched': 5, 'Outreach sent': 5, 'Follow-up': 3 } as Record<string, number>,
   posts_per_week: 3, workouts_per_week: 5, salary: 0, warn: [70, 90, 100], cooling_days: 7, cooling_from: 200000, theme: 'light', portrait: '', becoming: 'Someone the people around me are proud of. Someone others look up to, follow and trust, and whose decisions they respect.', onboarded: false, capacity: 0.8, sales_block: '10:00', workout_time: '18:30', growth_time: '21:30', ig_handle: 'pradhyum.dhondi', niche: 'agency building, design business, MMA, entrepreneurship in India', water_ml: 4000, water_train_ml: 0, glass_ml: 250, protein_g: 0, bedtime: '23:30', bedtime_late: '', wake_time: '07:30', night_lock: true, wish_pct: 10, sleep_min: 480, nudges: 'sometimes', break_every: 50, walk_min: 30, max_day: 600, chime: true, com_start: '', level: 'intermediate',
   company: {} as Record<string, string | null>, // name, address, phone and signature used on documents
+  dc_links: {} as Record<string, string>, // DataCircles company id to your client id
   update_days: 7, // a client with no message for this many days shows up in Messages
 };
 export type Settings = typeof DEFAULTS;
@@ -413,7 +415,7 @@ export function hookResults(D: Data) {
 /* ---------- accountability ---------- */
 export interface Alert { key: string; level: 'high' | 'mid' | 'info'; area: string; title: string; detail: string; cta: string; go: string }
 export function alerts(D: Data, today: string, nowMin: number, S = settings(D), now = Date.now()): Alert[] {
-  const A: Alert[] = [], push = (key: string, level: Alert['level'], area: string, title: string, detail: string, cta: string, go: string) => A.push({ key, level, area, title, detail, cta, go });
+  const A: Alert[] = [], dc = dcHealth(D, now), push = (key: string, level: Alert['level'], area: string, title: string, detail: string, cta: string, go: string) => A.push({ key, level, area, title, detail, cta, go });
   const d = dayTasks(D, today), s = openSession(D), sales = salesSummary(D, today), sd = salesDay(D, today, S), b = business(D, monthOf(today), today), late = nowMin >= 17 * 60, hasLeads = live(D.leads).length || live(D.sales_activities).length;
   if (s && sessionMinutes(s, D, now) > 720) push('open-session', 'high', 'Time', 'You are still punched in', `This session has run ${dur(sessionMinutes(s, D, now))}. Fix the end time so your hours stay true.`, 'Fix it', 'time');
   live(D.tasks).filter((t) => isOpen(t) && t.postpone_count >= 2).sort((a, b) => b.postpone_count - a.postpone_count).slice(0, 3).forEach((t) => push('avoid-' + t.id, 'high', 'Tasks', `You keep avoiding “${t.title}”`, `Postponed ${t.postpone_count} times${t.original_due ? `. It was first due ${fShort(t.original_due)}` : ''}. Make it smaller or give it a fixed slot.`, 'Break it down', 'task:' + t.id));
@@ -421,6 +423,7 @@ export function alerts(D: Data, today: string, nowMin: number, S = settings(D), 
   if (sales.due.length) push('followups', 'high', 'Sales', `${sales.due.length} follow-up${sales.due.length > 1 ? 's' : ''} due`, sales.due.slice(0, 3).map((l) => l.company || l.name).join(', '), 'Follow up', 'sales');
   if (!sd.done && S.workdays.includes(weekday(today)) && (late || (sales.idleDays ?? 9) >= 2)) push('sales-today', late ? 'high' : 'mid', 'Sales', late ? "Today's sales work is not finished" : 'No sales work logged yet', `${sd.items.filter((i) => i.left).map((i) => `${i.left} × ${i.kind.toLowerCase()}`).join(', ')} still to do.${sales.idleDays !== null && sales.idleDays > 1 ? ` Your last sales activity was ${sales.idleDays} days ago.` : !hasLeads ? ' There are no leads in the pipeline yet.' : ''}`, 'Do sales now', 'sales');
   budgets(D, today, S).filter((x) => x.level !== 'ok').slice(0, 4).forEach((x) => push('budget-' + x.b.id + '-' + x.level + (x.b.period === 'day' ? '-' + today : ''), x.level === 'warn' ? 'mid' : 'high', 'Money', x.level === 'over' ? `${x.name}: ${rs(-x.left)} over the limit` : `${x.name}: ${Math.round(x.pct * 100)}% used`, x.b.period === 'day' ? (x.left > 0 ? `${rs(x.left)} left for the rest of today.` : 'Nothing more today. Tomorrow starts fresh.') : x.level === 'over' ? 'Open the spending review to see what caused it and where to cut.' : `${rs(x.left)} left, about ${rs(x.perDay)} a day.`, x.level === 'over' ? 'Review spending' : 'See budget', 'money-limits'));
+  if (dc.state === 'failed' || dc.state === 'late') push('datacircles-' + dc.last!.id, 'mid', 'Sales', dc.state === 'late' ? 'DataCircles is not updating' : 'DataCircles could not be updated', dc.state === 'late' ? `${dc.text}. New deals and clients are missing here until it runs.` : dc.text, 'See why', 'datacircles');
   if (b.overdue.length) push('invoices', 'high', 'Money', `${rs(sum(b.overdue, (x) => x.left))} is overdue from clients`, b.overdue.slice(0, 3).map((x) => x.i.client).join(', '), 'Chase payment', 'money-business');
   const pay = upcoming(D, today, 5); if (pay.length) push('payables-' + pay[0].due_date, pay.some((p) => p.due_date < today) ? 'high' : 'mid', 'Money', `${rs(sum(pay, (p) => p.amount))} due within 5 days`, pay.slice(0, 3).map((p) => `${p.name} (${rel(p.due_date, today)})`).join(', '), 'See payments', 'money-bills');
   const cool = live(D.purchase_decisions).filter((p) => p.outcome === 'open' && p.cooling_until && p.cooling_until <= today); if (cool.length) push('cooling-' + cool[0].id, 'mid', 'Money', `Do you still want “${cool[0].item}”?`, 'The waiting period is over. Decide with a clear head.', 'Decide', 'money-limits');

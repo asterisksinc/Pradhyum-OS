@@ -30,6 +30,8 @@ A payment marked received exists both on the project and in the ledger, once.
 | contact | text |  |
 | phone | text |  |
 | email | text |  |
+| company | text |  |
+| address | long text |  |
 | color | text |  |
 | since | day (India time) |  |
 | ended_on | day (India time) |  |
@@ -91,5 +93,6 @@ A payment marked received exists both on the project and in the ledger, once.
 | next_follow_up | day (India time) |  |
 | proposal_status | choice: none, drafting, sent, accepted, declined |  |
 | won_on | day (India time) |  |
+| dc_id | text |  |
 | notes | long text |  |
 <!-- /data -->

@@ -156,7 +156,7 @@ export const ENTITIES: Record<string, Entity> = {
   leads: { label: 'Lead', title: 'name', fields: {
     name: text('Prospect', { req: true }), company: text('Company'), contact: text('Contact person'), email: text('Email'), phone: text('Phone'), website: url('Website'), industry: text('Industry'),
     source: en('Source', ['Outbound', 'Referral', 'Inbound', 'LinkedIn', 'Instagram', 'Event', 'Other']), value: money('One-time value'), monthly: money('Monthly value'), unverified: bool('Figure not confirmed', { def: false }), client_id: ref('Existing client', 'clients'), probability: int('Chance of closing (%)', { min: 0, max: 100, def: 10 }), stage: en('Stage', LEAD_STAGES, { idx: true }),
-    last_touch: date('Last contact'), next_follow_up: date('Next follow-up', { idx: true }), proposal_status: en('Proposal', ['none', 'drafting', 'sent', 'accepted', 'declined']), won_on: date('Won on'), notes: long('Notes') } },
+    last_touch: date('Last contact'), next_follow_up: date('Next follow-up', { idx: true }), proposal_status: en('Proposal', ['none', 'drafting', 'sent', 'accepted', 'declined']), won_on: date('Won on'), dc_id: text('DataCircles id'), notes: long('Notes') } },
   sales_activities: { label: 'Sales activity', title: 'kind', fields: {
     date: date('Date', { req: true, idx: true }), kind: en('Activity', SALES_KINDS), qty: int('How many', { req: true, min: 1, max: 1000, def: 1 }), lead_id: ref('Lead', 'leads'), notes: text('Notes') } },
   accounts: { label: 'Account', title: 'name', fields: {
@@ -209,6 +209,12 @@ export const ENTITIES: Record<string, Entity> = {
     date: date('Date', { req: true }), valid_until: date('Open until'), data: long('Details'), sent_at: ts('Sent'), viewed_at: ts('Opened'), signed_at: ts('Signed'), signer_name: text('Signed by'), emailed_at: ts('Signed copy emailed') }, audit: true },
   messages: { label: 'Message', title: 'subject', fields: {
     client_id: ref('Client', 'clients'), lead_id: ref('Lead', 'leads'), project_id: ref('Project', 'projects'), scenario: text('Kind'), channel: en('Sent by', ['email', 'whatsapp', 'call', 'other']), status: en('Status', ['opened', 'sent', 'failed']), to_addr: text('To'), subject: text('Subject'), body: long('Message'), files: text('Attachments') } },
+  /* A read-only copy of DataCircles, refreshed every day. Kept apart so its deals never mix into your own revenue figures. */
+  dc_companies: { label: 'DataCircles company', title: 'name', fields: { ext_id: text('DataCircles id', { req: true, idx: true }), name: text('Company', { req: true }), industry: text('Industry'), email: text('Email'), phone: text('Phone'), website: text('Website'), address: long('Address'), gstin: text('GSTIN'), paperwork: text('Document signed'), ext_created: ts('Created there'), detail_on: date('Details read on') } },
+  dc_contacts: { label: 'DataCircles contact', title: 'name', fields: { ext_id: text('DataCircles id', { req: true, idx: true }), name: text('Name', { req: true }), email: text('Email'), phone: text('Phone'), company: text('Company'), stage: text('Stage'), ext_created: ts('Created there') } },
+  dc_deals: { label: 'DataCircles deal', title: 'title', fields: { ext_id: text('DataCircles id', { req: true, idx: true }), title: text('Deal', { req: true }), amount: money('Amount'), status: text('Status'), was: text('Status before'), changed_on: date('Status changed on'), company: text('Company'), contact: text('Contact'), ext_created: ts('Created there') } },
+  dc_invoices: { label: 'DataCircles invoice', title: 'number', fields: { ext_id: text('DataCircles id', { req: true, idx: true }), number: text('Invoice number'), company: text('Company'), deal: text('Deal'), amount: money('Amount'), paid: money('Paid'), status: text('Status'), issue_date: date('Issued'), due_date: date('Due') } },
+  dc_runs: { label: 'DataCircles update', title: 'note', fields: { ok: bool('Worked', { def: false }), by: text('Started by'), companies: int('Companies'), contacts: int('Contacts'), deals: int('Deals'), invoices: int('Invoices'), note: long('What happened') } },
   settings: { label: 'Setting', title: 'key', fields: { key: text('Key', { req: true }), value: long('Value') } },
   audit_log: { label: 'Audit entry', title: 'action', fields: {
     actor: en('By', ['you', 'claude', 'system']), action: en('Action', ['create', 'update', 'delete', 'restore', 'import']), tbl: text('Table', { req: true }), row_id: text('Record'), before: long('Before'), after: long('After') } },
@@ -216,6 +222,8 @@ export const ENTITIES: Record<string, Entity> = {
 
 export type TableName = keyof typeof ENTITIES & string;
 export const TABLES = Object.keys(ENTITIES);
+/** Written only by the daily update, never by a form or an import. */
+export const MIRROR = ['dc_companies', 'dc_contacts', 'dc_deals', 'dc_invoices', 'dc_runs'];
 export interface Row { id: string; created_at?: string; updated_at?: string; deleted_at?: string | null; [k: string]: any }
 export type Data = Record<string, Row[]>;
 export const emptyData = (): Data => Object.fromEntries(TABLES.map((t) => [t, []]));

@@ -7,7 +7,7 @@ import { ask, erase, go, openForm, remove, run, sheet, today as T, update, useDa
 import { followedUp, logSales, moveLead } from '../actions';
 import { Bar, Btn, Card, Chip, Dots, Empty, Go, Ib, Kanban, Modal, More, Page, Stat, Tabs } from '../kit';
 
-const LF = { fields: ['name', 'company', 'contact', 'email', 'phone', 'website', 'industry', 'source', 'value', 'next_follow_up', 'notes'], more: ['stage', 'probability', 'proposal_status', 'last_touch'] };
+export const LF = { fields: ['name', 'company', 'contact', 'email', 'phone', 'website', 'industry', 'source', 'value', 'next_follow_up', 'notes'], more: ['stage', 'probability', 'proposal_status', 'last_touch'] };
 export const addLead = () => openForm({ table: 'leads', ...LF, preset: { next_follow_up: addDays(T(), 1) }, onSaved: () => { logSales('Prospect researched', 1).catch(() => {}); } });
 const menu = (l: Row) => [{ label: 'Log contact', icon: Check, run: () => sheet('touch', l.id) }, { label: 'Edit', icon: Pencil, run: () => openForm({ table: 'leads', row: l, ...LF }) }, { label: 'Ready message', icon: Mail, run: () => draft(l) }, null, ...LEAD_STAGES.filter((s) => s !== l.stage).map((s) => ({ label: `Move to ${s}`, run: () => run(moveLead(l, s)) })), null, { label: 'Delete', icon: Trash2, bad: true, run: () => run(remove('leads', l.id)) }];
 const draft = (l: Row) => sheet('message', l.id);
